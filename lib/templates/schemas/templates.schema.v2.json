@@ -631,7 +631,7 @@
             },
             "managedChoices": {
               "type": ["array", "string"],
-              "description": "The name of the data file(s) containing the choices for this element."
+              "description": "The managed data set(s) containing the choices for this element."
             },
             "conditionalRules": {
               "type": "array",
@@ -804,20 +804,21 @@
       "type": "string",
       "enum": ["none", "ascending", "descending"]
     },
+    "managedChoiceRef": {
+      "description": "A managed data set: a built-in key, or \"<sourceId>:<key>\" for a data set from a registered data source (see lib/managedData).",
+      "oneOf": [
+        { "type": "string", "enum": ["departments", "crownCorporations", "provincialTerritorial"] },
+        { "type": "string", "pattern": "^[a-z][a-z0-9-]*:[A-Za-z0-9_.~-]+$", "maxLength": 200 }
+      ]
+    },
     "managedChoicesType": {
       "oneOf": [
-        {
-          "type": "string",
-          "enum": ["departments", "crownCorporations", "provincialTerritorial"]
-        },
+        { "$ref": "#/definitions/managedChoiceRef" },
         {
           "type": "array",
           "minItems": 1,
           "uniqueItems": true,
-          "items": {
-            "type": "string",
-            "enum": ["departments", "crownCorporations", "provincialTerritorial"]
-          }
+          "items": { "$ref": "#/definitions/managedChoiceRef" }
         }
       ]
     },

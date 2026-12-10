@@ -1,10 +1,31 @@
+import { useEffect, useState } from "react";
 import { Trans } from "react-i18next";
 import { Tooltip } from "@formBuilder/components/shared/Tooltip";
 import { FormElement } from "@root/lib/types";
 import { useTranslation } from "@root/i18n/client";
+import {
+  getManagedDataFailure,
+  listManagedDataSets,
+  toManagedDataRefs,
+} from "@lib/managedData";
+import { useManagedData } from "@lib/managedData/useManagedData";
 
 export const ManagedDataDetails = ({ item }: { item: FormElement }) => {
-  const { t } = useTranslation("form-builder");
+  const { t, i18n } = useTranslation("form-builder");
+  const lang = i18n.language === "fr" ? "fr" : "en";
+  const refs = toManagedDataRefs(item.properties.managedChoices);
+  const [names, setNames] = useState<Record<string, string>>({});
+  useManagedData([item]);
+
+  useEffect(() => {
+    let current = true;
+    void listManagedDataSets().then(
+      (sets) => current && setNames(Object.fromEntries(sets.map((set) => [set.ref, set[lang]])))
+    );
+    return () => {
+      current = false;
+    };
+  }, [lang]);
 
   return (
     <div data-testid={`managedChoices-${item.id}`} className="mt-5 text-sm">
@@ -20,17 +41,21 @@ export const ManagedDataDetails = ({ item }: { item: FormElement }) => {
           />
         </Tooltip.Info>
       </div>
-      {Array.isArray(item.properties.managedChoices) ? (
-        <ul>
-          {item.properties.managedChoices.map((choice) => (
-            <li key={choice}>{t(`managedList.${choice}`)}</li>
-          ))}
-        </ul>
-      ) : (
-        <a href="https://github.com/cds-snc/gc-organisations" className="ml-2" target="_blank">
-          {t(`managedList.${item.properties.managedChoices}`)}
-        </a>
-      )}
+      <ul>
+        {refs.map((ref) => {
+          const failure = getManagedDataFailure(ref);
+          return (
+            <li key={ref}>
+              {names[ref] ?? ref}
+              {failure && (
+                <span role="alert" className="block text-red-700">
+                  {t("managedList.unavailable")}
+                </span>
+              )}
+            </li>
+          );
+        })}
+      </ul>
     </div>
   );
 };

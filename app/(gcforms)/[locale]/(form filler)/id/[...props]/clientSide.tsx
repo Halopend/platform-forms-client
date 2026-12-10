@@ -8,6 +8,7 @@ import React, { useMemo, useState } from "react";
 import { useGCFormsContext } from "@lib/hooks/useGCFormContext";
 
 import { getRenderedForm } from "@lib/formBuilder";
+import { useManagedData } from "@lib/managedData/useManagedData";
 import { mergeFormValuesWithInitialValues } from "@lib/formBuilder";
 import { ToastContainer } from "@formBuilder/components/shared/Toast";
 import { TextPage } from "@clientComponents/forms";
@@ -42,10 +43,15 @@ export const FormWrapper = ({
   const { cachedSession } = useResponsesCache();
   const saveAndResume = formRecord?.saveAndResume;
 
+  // Managed data from asynchronous sources arrives after the first render; `version` redraws
+  // the elements when it does.
+  const { version: managedDataVersion } = useManagedData(formRecord.form.elements);
+
   // Generate form elements on the client to ensure Formik context is available
   const currentForm = useMemo(() => {
     return getRenderedForm(formRecord, language as Language);
-  }, [formRecord, language]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [formRecord, language, managedDataVersion]);
 
   const router = useRouter();
 

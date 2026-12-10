@@ -5,6 +5,7 @@ import { useSession } from "next-auth/react";
 import Markdown from "markdown-to-jsx/react";
 import { PreviewNavigation } from "./PreviewNavigation";
 import { getRenderedForm } from "@lib/formBuilder";
+import { useManagedData } from "@lib/managedData/useManagedData";
 import { FormProperties, PublicFormRecord } from "@lib/types";
 import { RichText } from "@clientComponents/forms";
 import { ClosingNotice } from "@clientComponents/forms/ClosingNotice/ClosingNotice";
@@ -70,6 +71,9 @@ export const Preview = ({ disableSubmit = true }: { disableSubmit?: boolean }) =
 
   const translationNamespaces = ["common", "form-builder", "form-closed"];
   const { t } = useTranslation(translationNamespaces);
+
+  // Re-renders when managed data from an asynchronous source arrives.
+  useManagedData(formRecord.form.elements);
 
   const language = translationLanguagePriority;
   const currentForm = getRenderedForm(formRecord, language);

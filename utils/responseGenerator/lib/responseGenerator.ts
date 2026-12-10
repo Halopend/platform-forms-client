@@ -3,7 +3,7 @@ import { v4 as uuid } from "uuid";
 import { md5 } from "hash-wasm";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { managedData } from "../../../lib/managedData";
+import { getManagedChoices } from "../../../lib/managedData";
 
 interface Question {
   id: string;
@@ -132,7 +132,7 @@ export const generateResponseForQuestion = (
       const choiceOptions1 =
         question.properties.choices ??
         (question.properties.managedChoices
-          ? managedData[dataFile ?? question.properties.managedChoices]
+          ? getManagedChoices(dataFile ?? question.properties.managedChoices)
           : undefined);
       if (!choiceOptions1) {
         throw new Error("No Choice Options were provided for generator to select from");
@@ -145,7 +145,7 @@ export const generateResponseForQuestion = (
       const choiceOptions2 =
         question.properties.choices ??
         (question.properties.managedChoices
-          ? managedData[question.properties.managedChoices]
+          ? getManagedChoices(question.properties.managedChoices)
           : undefined);
       if (!choiceOptions2) {
         throw new Error("No Choice Options were provided for generator to select from");

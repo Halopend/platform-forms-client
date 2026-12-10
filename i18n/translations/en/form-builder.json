@@ -759,10 +759,15 @@
     "departments": "GC organizations",
     "crownCorporations": "Crown corporations",
     "provincialTerritorial": "Provinces and territories",
-    "managedListOptions": "Organizations list options",
+    "managedListOptions": "Managed lists",
     "includeDepartments": "Include departments",
     "includeCrownCorporations": "Include crown corporations",
-    "includeProvincialTerritorial": "Include provinces and territories"
+    "includeProvincialTerritorial": "Include provinces and territories",
+    "managedListDescription": "Take this list's options from one or more managed data sets.",
+    "loading": "Loading managed lists…",
+    "none": "No managed lists are available.",
+    "unavailable": "This list could not be loaded. The question has no options from it.",
+    "clearOptionsFirst": "Clear this list's options to use managed lists instead."
   },
   "maxCharacterLength": "Max character length: ",
   "maxWordLength": "Max word length: ",

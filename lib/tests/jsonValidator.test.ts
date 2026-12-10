@@ -198,6 +198,34 @@ describe("Versioned template schema validation", () => {
         2
       )
     ).toBe(false);
+    // Data sets from a registered data source are referenced as "<sourceId>:<key>".
+    expect(
+      validateElement(
+        { ...combobox, properties: { ...combobox.properties, managedChoices: "crm:provinces" } },
+        2
+      )
+    ).toBe(true);
+    expect(
+      validateElement(
+        {
+          ...combobox,
+          properties: { ...combobox.properties, managedChoices: ["departments", "crm:provinces"] },
+        },
+        2
+      )
+    ).toBe(true);
+    expect(
+      validateElement(
+        { ...combobox, properties: { ...combobox.properties, managedChoices: "CRM:provinces" } },
+        2
+      )
+    ).toBe(false);
+    expect(
+      validateElement(
+        { ...combobox, properties: { ...combobox.properties, managedChoices: "crm:" } },
+        2
+      )
+    ).toBe(false);
     expect(
       validateElement(
         {

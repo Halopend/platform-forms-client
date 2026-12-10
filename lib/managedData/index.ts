@@ -1,10 +1,14 @@
-import { PropertyChoices } from "@lib/types";
-import { organizations, Organization } from "./organizations";
+import type { PropertyChoices } from "@lib/types";
+import { registerManagedDataSource } from "./registry";
+import { gcformsManagedDataSource } from "./sources/gcforms";
 
-export type ManagedDataSets = {
-  departments: ManagedDataSet<Organization[]>;
-};
+export * from "./types";
+export * from "./registry";
+export * from "./resolve";
+export { createStaticManagedDataSource, type StaticDataSet } from "./sources/static";
+export { createHttpManagedDataSource } from "./sources/http";
 
+/** Shape of a raw data file plus named views over it (see organizations.ts, countries.ts). */
 export type ManagedDataSet<T> = {
   values: T;
   filters: {
@@ -12,12 +16,5 @@ export type ManagedDataSet<T> = {
   };
 };
 
-type ManagedData = {
-  [key: string]: PropertyChoices[];
-};
-
-export const managedData: ManagedData = {
-  departments: organizations.filters.departments(organizations.values),
-  crownCorporations: organizations.filters.crownCorporations(organizations.values),
-  provincialTerritorial: organizations.filters.provincialTerritorial(organizations.values),
-};
+// The built-in lists are always available, on the server and in the browser.
+registerManagedDataSource(gcformsManagedDataSource);

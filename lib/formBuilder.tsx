@@ -29,7 +29,7 @@ import {
   Response,
 } from "@lib/types";
 import { getLocalizedProperty, LocalizedElementProperties, type Language } from "@lib/utils";
-import { managedData } from "@lib/managedData";
+import { getManagedChoices, toManagedDataRefs } from "@lib/managedData";
 import { AddressComplete } from "@clientComponents/forms/AddressComplete/AddressComplete";
 import { DateFormat } from "@clientComponents/forms/FormattedDate/types";
 import { isNumberInput } from "@gcforms/core";
@@ -62,13 +62,14 @@ function _buildForm(element: FormElement, lang: Language): ReactElement {
   // allow a bilingual translation - match entry from one language to another
   let allManagedChoices: PropertyChoices[] | undefined;
 
-  // Retrieve managed data from static json file if specified
+  // Retrieve managed data from its data sources if specified. A data set that is not loaded
+  // (still loading, or failed) contributes no options; see useManagedData.
   if (element.properties.managedChoices) {
     if (Array.isArray(element.properties.managedChoices)) {
-      // Handle multiple managed data files - merge and sort alphabetically
+      // Handle multiple data sets - merge and sort alphabetically
       allManagedChoices = [];
-      element.properties.managedChoices.forEach((dataFile) => {
-        const data = managedData[dataFile];
+      toManagedDataRefs(element.properties.managedChoices).forEach((ref) => {
+        const data = getManagedChoices(ref);
         const fileChoices = data ? getLocaleChoices(data, lang) : [];
         choices = choices.concat(fileChoices);
         if (data) {
@@ -77,9 +78,8 @@ function _buildForm(element: FormElement, lang: Language): ReactElement {
       });
       choices.sort((a, b) => a.localeCompare(b, lang));
     } else {
-      // Backwards compatibility for single managed data file
-      const dataFile = element.properties.managedChoices;
-      const data = managedData[dataFile];
+      // Backwards compatibility for a single data set
+      const data = getManagedChoices(element.properties.managedChoices);
       choices = data ? getLocaleChoices(data, lang) : [];
       allManagedChoices = data;
     }

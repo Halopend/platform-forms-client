@@ -27,7 +27,7 @@ import { CopyItem } from "./CopyItem";
 import { CustomRegexOptions } from "./CustomRegexOptions";
 
 // Will re-enable after some futher discussion about crown corp managed data
-// import { ManagedDataOptions } from "./ManagedDataOptions";
+import { ManagedDataOptions } from "./ManagedDataOptions";
 
 export const MoreDialog = () => {
   const { getPathString, updateField, setChangeKey, getFormElementById } = useTemplateStore(
@@ -133,7 +133,7 @@ export const MoreDialog = () => {
               <RequiredOptions item={item} setItem={setItem} />
               <AddressCompleteOptions item={item} setItem={setItem} />
               <FormattedDateOptions item={item} setItem={setItem} />
-              {/* <ManagedDataOptions item={item} setItem={setItem} /> */}
+              <ManagedDataOptions item={item} setItem={setItem} />
               <ComboboxStrictValue item={item} setItem={setItem} />
               <NumberFieldOptions
                 item={item}
