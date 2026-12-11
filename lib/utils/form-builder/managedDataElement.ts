@@ -83,7 +83,6 @@ export const applyManagedDataSet = (
       ...item,
       properties: {
         ...item.properties,
-        choices: [],
         managedChoices: ref,
         ...(names ? { titleEn: names.en, titleFr: names.fr } : {}),
       },

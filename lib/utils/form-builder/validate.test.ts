@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import navigationFocus from "../../../__fixtures__/navigationFocus.json";
 import { FormProperties } from "@lib/types";
 import { validateTemplate } from "./validate";
+import { applyManagedDataSet } from "./managedDataElement";
 
 describe("validateTemplate", () => {
   it("reports a missing property once when both the schema and a conditional require it", () => {
@@ -235,4 +236,41 @@ describe("validateTemplate", () => {
       message: "formInvalidProperty",
     });
   });
+
+  it.each([
+    { selection: "single", display: "auto", count: 3 },
+    { selection: "single", display: "auto", count: 20 },
+    { selection: "single", display: "auto", count: 300 },
+    { selection: "single", display: "dropdown", count: 20 },
+    { selection: "single", display: "list", count: 20 },
+    { selection: "single", display: "search", count: 20 },
+    { selection: "multiple", display: "list", count: 20 },
+  ] as const)(
+    "accepts a new managed data question ($selection, $display, $count options)",
+    ({ selection, display, count }) => {
+      const template = structuredClone(navigationFocus) as FormProperties;
+      template.schemaVersion = 2;
+      const created: FormProperties["elements"][number] = {
+        id: 901,
+        type: "combobox",
+        properties: {
+          titleEn: "",
+          titleFr: "",
+          descriptionEn: "",
+          descriptionFr: "",
+          validation: { required: false },
+          choices: [{ en: "", fr: "" }],
+        },
+      };
+      template.elements = [
+        applyManagedDataSet(created, "crm:sectors", {
+          presentation: { selection, display },
+          count,
+          names: { en: "Sectors", fr: "Secteurs" },
+        }),
+      ];
+      const result = validateTemplate(template);
+      expect(result.problems.filter(({ path }) => path.startsWith("elements.0"))).toEqual([]);
+    }
+  );
 });
