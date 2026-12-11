@@ -145,7 +145,7 @@ const migrateElement = (value: unknown, path: string, isSubElement = false): For
   }
 
   if (
-    type === "combobox" &&
+    ["combobox", "dropdown", "radio", "checkbox"].includes(type) &&
     properties.managedChoices !== undefined &&
     Array.isArray(properties.choices) &&
     properties.choices.length === 0

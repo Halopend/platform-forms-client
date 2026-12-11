@@ -9,10 +9,12 @@ import { getDefaultFileGroupTypes } from "@lib/fileInput/fileGroupsToFileTypes";
 import { MAX_DYNAMIC_ROW_AMOUNT } from "@root/constants";
 
 import { allowedTemplates, TemplateTypes } from "@lib/utils/form-builder";
-import { listManagedDataSets } from "@lib/managedData";
+import { getManagedDataItems, listManagedDataSets, loadManagedData } from "@lib/managedData";
 import {
   applyManagedDataSet,
-  managedDataRefFromElementType,
+  chooseManagedDataQuestionType,
+  ManagedDataQuestionType,
+  parseManagedDataElementType,
 } from "@lib/utils/form-builder/managedDataElement";
 import {
   defaultField,
@@ -75,13 +77,22 @@ export const useHandleAdd = () => {
 
   // A combobox fed by a managed data set, titled with the data set's name.
   const createManagedData = useCallback(
-    async (ref: string) => {
+    async (ref: string, chosenType?: ManagedDataQuestionType) => {
       const [item, sets] = await Promise.all([
         create(FormElementTypes.combobox),
         listManagedDataSets(),
+        // The default question type depends on the number of options.
+        chosenType ? undefined : loadManagedData([ref]),
       ]);
       const set = sets.find((candidate) => candidate.ref === ref);
-      return applyManagedDataSet(item, ref, set && { en: set.en, fr: set.fr });
+      const questionType =
+        chosenType ??
+        chooseManagedDataQuestionType(getManagedDataItems(ref)?.length, set?.selection, set?.display)
+          .type;
+      return applyManagedDataSet(item, ref, {
+        questionType,
+        names: set && { en: set.en, fr: set.fr },
+      });
     },
     [create]
   );
@@ -116,9 +127,9 @@ export const useHandleAdd = () => {
       return id;
     }
 
-    const managedDataRef = managedDataRefFromElementType(type);
-    const item = managedDataRef
-      ? await createManagedData(managedDataRef)
+    const managedData = parseManagedDataElementType(type);
+    const item = managedData
+      ? await createManagedData(managedData.ref, managedData.questionType)
       : await create(type as FormElementTypes);
 
     // Set default properties based on element type
@@ -176,9 +187,9 @@ export const useHandleAdd = () => {
         }
       }
 
-      const managedDataRef = managedDataRefFromElementType(type);
-      const item = managedDataRef
-        ? await createManagedData(managedDataRef)
+      const managedData = parseManagedDataElementType(type);
+      const item = managedData
+        ? await createManagedData(managedData.ref, managedData.questionType)
         : await create(type as FormElementTypes);
 
       // Set default properties based on element type

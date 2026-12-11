@@ -107,11 +107,23 @@ export const ElementDialog = ({
     descriptionProps = elementOptions[selectedElement].descriptionProps;
   }
 
+  // A description panel may refine what its entry adds (a data set entry picks the question
+  // type). The choice belongs to the entry it was made for.
+  const [refinedType, setRefinedType] = useState<{ option: string; type: string }>();
+  const refineAddType = useCallback(
+    (type: string) => id && setRefinedType({ option: id, type }),
+    [id]
+  );
+
   const handleAdd = useCallback(() => {
     const currentId = elementOptions[selectedElement]?.id as FormElementTypes | undefined;
-    handleAddType && handleAddType(currentId);
+    const type =
+      refinedType && refinedType.option === currentId
+        ? (refinedType.type as FormElementTypes)
+        : currentId;
+    handleAddType && handleAddType(type);
     handleClose();
-  }, [handleClose, handleAddType, elementOptions, selectedElement]);
+  }, [handleClose, handleAddType, elementOptions, selectedElement, refinedType]);
 
   useEffect(() => {
     if (descriptionRef.current) {
@@ -173,6 +185,7 @@ export const ElementDialog = ({
                     title={texts?.title ?? t(`addElementDialog.${id}.title`)}
                     description={texts?.description ?? t(`addElementDialog.${id}.description`)}
                     {...descriptionProps}
+                    {...(descriptionProps ? { onAddTypeChange: refineAddType } : {})}
                   />
                 )}
               </div>

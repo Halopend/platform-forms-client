@@ -305,7 +305,26 @@
       "count_other": "{{count}} options",
       "loading": "Chargement des options…",
       "unavailable": "Cette liste n’a pas pu être chargée.",
-      "example": "Commencez à taper pour réduire la liste."
+      "example": "Commencez à taper pour réduire la liste.",
+      "selection": {
+        "label": "Les répondants peuvent choisir",
+        "single": "Une option",
+        "multiple": "Plusieurs options"
+      },
+      "display": {
+        "label": "Afficher les options sous forme de",
+        "auto": "Selon la taille de la liste ({{type}})",
+        "dropdown": "Liste déroulante",
+        "list": "Liste complète",
+        "search": "Liste avec recherche",
+        "multipleListOnly": "Lorsque les répondants peuvent choisir plusieurs options, la liste complète est affichée. Une liste déroulante ou avec recherche à choix multiples n’est pas encore offerte."
+      },
+      "questionType": {
+        "radio": "liste complète",
+        "checkbox": "liste complète",
+        "dropdown": "liste déroulante",
+        "combobox": "liste avec recherche"
+      }
     }
   },
   "addMultiple": "Ajouter plusieurs options",

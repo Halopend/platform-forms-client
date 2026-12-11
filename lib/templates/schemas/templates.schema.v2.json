@@ -970,14 +970,18 @@
                 {
                   "type": "object",
                   "propertyNames": {
-                    "pattern": "^(?:questionId|tags|titleEn|titleFr|descriptionEn|descriptionFr|conditionalRules|validation|choices|sortOrder)$"
+                    "pattern": "^(?:questionId|tags|titleEn|titleFr|descriptionEn|descriptionFr|conditionalRules|validation|choices|managedChoices|sortOrder)$"
                   },
                   "properties": {
                     "validation": { "$ref": "#/definitions/validationSimple" },
                     "choices": { "$ref": "#/definitions/choicesArray" },
+                    "managedChoices": { "$ref": "#/definitions/managedChoicesType" },
                     "sortOrder": { "$ref": "#/definitions/sortOrderEnum" }
                   },
-                  "required": ["validation", "choices"]
+                  "required": ["validation"],
+                  "if": { "not": { "required": ["managedChoices"] } },
+                  "then": { "required": ["choices"] },
+                  "else": { "not": { "required": ["choices"] } }
                 }
               ]
             }
@@ -996,13 +1000,17 @@
                 {
                   "type": "object",
                   "propertyNames": {
-                    "pattern": "^(?:questionId|tags|titleEn|titleFr|descriptionEn|descriptionFr|conditionalRules|validation|choices)$"
+                    "pattern": "^(?:questionId|tags|titleEn|titleFr|descriptionEn|descriptionFr|conditionalRules|validation|choices|managedChoices)$"
                   },
                   "properties": {
                     "validation": { "$ref": "#/definitions/validationSimple" },
-                    "choices": { "$ref": "#/definitions/choicesArray" }
+                    "choices": { "$ref": "#/definitions/choicesArray" },
+                    "managedChoices": { "$ref": "#/definitions/managedChoicesType" }
                   },
-                  "required": ["validation", "choices"]
+                  "required": ["validation"],
+                  "if": { "not": { "required": ["managedChoices"] } },
+                  "then": { "required": ["choices"] },
+                  "else": { "not": { "required": ["choices"] } }
                 }
               ]
             }
@@ -1021,13 +1029,17 @@
                 {
                   "type": "object",
                   "propertyNames": {
-                    "pattern": "^(?:questionId|tags|titleEn|titleFr|descriptionEn|descriptionFr|conditionalRules|validation|choices)$"
+                    "pattern": "^(?:questionId|tags|titleEn|titleFr|descriptionEn|descriptionFr|conditionalRules|validation|choices|managedChoices)$"
                   },
                   "properties": {
                     "validation": { "$ref": "#/definitions/validationCheckbox" },
-                    "choices": { "$ref": "#/definitions/choicesArray" }
+                    "choices": { "$ref": "#/definitions/choicesArray" },
+                    "managedChoices": { "$ref": "#/definitions/managedChoicesType" }
                   },
-                  "required": ["validation", "choices"]
+                  "required": ["validation"],
+                  "if": { "not": { "required": ["managedChoices"] } },
+                  "then": { "required": ["choices"] },
+                  "else": { "not": { "required": ["choices"] } }
                 }
               ]
             }
