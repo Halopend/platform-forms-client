@@ -30,6 +30,7 @@
       "all": "Tout",
       "basic": "De base",
       "preset": "Prédéfini",
+      "managedData": "Données de référence",
       "other": "Autre"
     },
     "cancel": "Annuler",
@@ -113,6 +114,7 @@
       "all": "Tout",
       "basic": "De base",
       "preset": "Prédéfini",
+      "managedData": "Données de référence",
       "other": "Autre"
     },
     "customJson": {
@@ -295,6 +297,15 @@
       "description": "Une zone de texte pour une réponse libre de plusieurs lignes.",
       "enterAnswer": "Question",
       "forExample": "Texte explicatif ou exemple"
+    },
+    "managedData": {
+      "description": "Les répondants choisissent dans la liste « {{name}} », fournie par {{source}}. Les options sont lues à l’affichage du formulaire : elles restent à jour sans modifier le formulaire.",
+      "addElement": "Ajouter {{name}}",
+      "count_one": "{{count}} option",
+      "count_other": "{{count}} options",
+      "loading": "Chargement des options…",
+      "unavailable": "Cette liste n’a pas pu être chargée.",
+      "example": "Commencez à taper pour réduire la liste."
     }
   },
   "addMultiple": "Ajouter plusieurs options",
