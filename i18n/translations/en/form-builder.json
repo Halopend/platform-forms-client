@@ -305,7 +305,26 @@
       "count_other": "{{count}} options",
       "loading": "Loading options…",
       "unavailable": "This list could not be loaded.",
-      "example": "Start typing to narrow down the list."
+      "example": "Start typing to narrow down the list.",
+      "selection": {
+        "label": "Respondents can choose",
+        "single": "One option",
+        "multiple": "Several options"
+      },
+      "display": {
+        "label": "Show the options as",
+        "auto": "Chosen from the list size ({{type}})",
+        "dropdown": "A dropdown",
+        "list": "The full list",
+        "search": "A searchable list",
+        "multipleListOnly": "When respondents can choose several options, the full list is shown. A dropdown or searchable list for several options is not available yet."
+      },
+      "questionType": {
+        "radio": "full list",
+        "checkbox": "full list",
+        "dropdown": "dropdown",
+        "combobox": "searchable list"
+      }
     }
   },
   "addMultiple": "Add multiple options",

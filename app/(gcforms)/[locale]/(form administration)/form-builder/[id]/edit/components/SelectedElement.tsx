@@ -109,12 +109,12 @@ export const SelectedElement = ({
       break;
     case "radio":
       if (elIndex !== -1) {
-        element = <SubOptions item={item} />;
+        element = item.properties.managedChoices ? null : <SubOptions item={item} />;
       } else {
         element = (
           <>
             <ShortAnswer>{t("addElementDialog.radio.title")}</ShortAnswer>
-            <Options item={item} formId={formId} />
+            {!item.properties.managedChoices && <Options item={item} formId={formId} />}
           </>
         );
       }
@@ -129,7 +129,7 @@ export const SelectedElement = ({
       break;
     case "checkbox":
       if (elIndex !== -1) {
-        element = <SubOptions item={item} />;
+        element = item.properties.managedChoices ? null : <SubOptions item={item} />;
       } else {
         element = (
           <>
@@ -139,14 +139,14 @@ export const SelectedElement = ({
                 <span className="ml-2 text-lg">{t("addElementDialog.checkbox.title")}</span>
               </div>
             </ShortAnswer>
-            <Options item={item} formId={formId} />
+            {!item.properties.managedChoices && <Options item={item} formId={formId} />}
           </>
         );
       }
       break;
     case "dropdown":
       if (elIndex !== -1) {
-        element = <SubOptions item={item} />;
+        element = item.properties.managedChoices ? null : <SubOptions item={item} />;
       } else {
         const sortOrder = item.properties.sortOrder;
         const sortOptions = sortOrder ? t(`sortOptions.${sortOrder}`) : t("sortOptions.none");

@@ -14,11 +14,23 @@ export type ManagedDataItem = {
   value?: string;
 };
 
+/** Whether a question fed by a data set takes one answer or several. */
+export type ManagedDataSelection = "single" | "multiple";
+
+/**
+ * How such a question is shown: a dropdown, the full list, or a searchable list. "auto" decides
+ * from the number of options.
+ */
+export type ManagedDataDisplay = "auto" | "dropdown" | "list" | "search";
+
 export type ManagedDataSetInfo = {
   /** Key of the data set within its source. */
   key: string;
   en: string;
   fr: string;
+  /** What a new question for this data set starts with. The maker can change both. */
+  selection?: ManagedDataSelection;
+  display?: ManagedDataDisplay;
 };
 
 type MaybePromise<T> = T | Promise<T>;

@@ -231,6 +231,27 @@ describe("migrateToStrictElementSchemas", () => {
     ).toThrow('Cannot migrate unsupported element type "customJson" at elements.0');
   });
 
+  it.each(["dropdown", "radio", "checkbox", "combobox"])(
+    "accepts a %s that takes its options from managed data",
+    (type) => {
+      const migrated = migrate([
+        {
+          id: 1,
+          type,
+          properties: {
+            validation: { required: false },
+            choices: [],
+            managedChoices: "dataverse:dacSectors",
+          },
+        },
+      ]);
+      expect(migrated.elements[0].properties).toEqual({
+        validation: { required: false },
+        managedChoices: "dataverse:dacSectors",
+      });
+    }
+  );
+
   it("does not stamp version 2 when a required strict property is missing", () => {
     expect(() =>
       migrate([

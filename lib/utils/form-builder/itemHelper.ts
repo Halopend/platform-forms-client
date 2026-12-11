@@ -79,9 +79,9 @@ const allowedPropertiesByType: Record<StrictElementType, readonly string[]> = {
     "currencyCode",
     "useThousandsSeparator",
   ],
-  [FormElementTypes.dropdown]: [...commonProperties, "choices", "sortOrder"],
-  [FormElementTypes.radio]: [...commonProperties, "choices"],
-  [FormElementTypes.checkbox]: [...commonProperties, "choices"],
+  [FormElementTypes.dropdown]: [...commonProperties, "choices", "managedChoices", "sortOrder"],
+  [FormElementTypes.radio]: [...commonProperties, "choices", "managedChoices"],
+  [FormElementTypes.checkbox]: [...commonProperties, "choices", "managedChoices"],
   [FormElementTypes.combobox]: [...commonProperties, "choices", "managedChoices", "strictValue"],
   [FormElementTypes.fileInput]: [...commonProperties, "fileType"],
   [FormElementTypes.dynamicRow]: [
@@ -102,6 +102,14 @@ const allowedPropertiesByType: Record<StrictElementType, readonly string[]> = {
   [FormElementTypes.starRating]: [...commonProperties, "numberOfStars"],
 };
 
+// Choice questions that can take their options from managed data instead of their own list.
+const MANAGED_CHOICE_TYPES = new Set<string>([
+  FormElementTypes.dropdown,
+  FormElementTypes.radio,
+  FormElementTypes.checkbox,
+  FormElementTypes.combobox,
+]);
+
 export const filterElementPropertiesByType = (
   element: FormElement,
   isSubElement = false
@@ -119,7 +127,7 @@ export const filterElementPropertiesByType = (
   ) as FormElement["properties"];
 
   if (
-    element.type === FormElementTypes.combobox &&
+    MANAGED_CHOICE_TYPES.has(element.type) &&
     properties.managedChoices !== undefined &&
     Array.isArray(properties.choices) &&
     properties.choices.length === 0
