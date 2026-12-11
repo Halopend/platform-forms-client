@@ -59,7 +59,7 @@ describe("applyManagedDataSet", () => {
     const result = applyManagedDataSet(newCombobox(), "crm:provinces", { comboboxHint: hint });
     expect(result.type).toBe(FormElementTypes.combobox);
     expect(result.properties.managedChoices).toBe("crm:provinces");
-    expect(result.properties.choices).toEqual([]);
+    expect(result.properties.choices).toBeUndefined();
     expect(result.properties.descriptionEn).toBe(hint.en);
     expect(result.properties.managedDisplay).toBeUndefined();
   });

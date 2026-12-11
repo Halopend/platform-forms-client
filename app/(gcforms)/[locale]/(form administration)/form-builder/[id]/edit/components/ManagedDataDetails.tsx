@@ -34,10 +34,13 @@ export const ManagedDataDetails = ({ item }: { item: FormElement }) => {
   const count = ready ? managedDataOptionCount(item) : undefined;
 
   // Switches the question between dropdown, radio buttons, checkboxes and searchable list.
-  const changePresentation = (presentation: ManagedDataPresentationValue) => {
+  const changePresentation = async (presentation: ManagedDataPresentationValue) => {
+    // The searchable list's default help text in both languages, read without falling back to
+    // another language: the language not being edited is often not loaded yet.
+    await i18n.loadLanguages(["en", "fr"]).catch(() => undefined);
     const hint = (lang: "en" | "fr") => {
-      const text = i18n.getFixedT(lang, "form-builder")("defaultElementDescription.combobox");
-      return text === "defaultElementDescription.combobox" ? undefined : text;
+      const text = i18n.getResource(lang, "form-builder", "defaultElementDescription.combobox");
+      return typeof text === "string" ? text : undefined;
     };
     const en = hint("en");
     const fr = hint("fr");
@@ -100,7 +103,7 @@ export const ManagedDataDetails = ({ item }: { item: FormElement }) => {
         idPrefix={`managed-data-${item.id}`}
         value={managedDataPresentationOf(item)}
         count={count}
-        onChange={changePresentation}
+        onChange={(presentation) => void changePresentation(presentation)}
         columns={1}
       />
     </div>

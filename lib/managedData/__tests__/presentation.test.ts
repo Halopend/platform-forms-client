@@ -125,6 +125,14 @@ describe("withManagedDisplay", () => {
     expect(withManagedDisplay(resolved).type).toBe("radio");
   });
 
+  it("draws a grown automatic list as a strict searchable list", async () => {
+    register({ sectors: 40 });
+    await loadManagedData(["crm:sectors"]);
+    const shown = withManagedDisplay(question("radio", { managedDisplay: "auto" }));
+    expect(shown.type).toBe("combobox");
+    expect(shown.properties.strictValue).toBe(true);
+  });
+
   it("leaves chosen displays and other questions alone", async () => {
     register({ sectors: 3 });
     await loadManagedData(["crm:sectors"]);
@@ -137,6 +145,20 @@ describe("withManagedDisplay", () => {
 
 describe("setManagedDataPresentation", () => {
   const hint = { en: "Start typing", fr: "Commencez" };
+
+  it("drops the question's own choices: the schema allows managed data or choices", () => {
+    const from = question("radio", { choices: [] });
+    const to = setManagedDataPresentation(from, { selection: "single", display: "list" }, 10);
+    expect(to.properties.choices).toBeUndefined();
+    expect(to.properties.managedChoices).toBe("crm:sectors");
+  });
+
+  it("makes a new searchable list strict, keeping an explicit choice", () => {
+    const to = setManagedDataPresentation(question("radio"), { selection: "single", display: "search" }, 10);
+    expect(to.properties.strictValue).toBe(true);
+    const loose = question("combobox", { strictValue: false });
+    expect(setManagedDataPresentation(loose, { selection: "single", display: "search" }, 10).properties.strictValue).toBe(false);
+  });
 
   it("switches a searchable list to checkboxes, dropping what checkboxes do not have", () => {
     const from = question("combobox", {

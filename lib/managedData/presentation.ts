@@ -109,12 +109,22 @@ export const withManagedDisplay = <T extends FormElement>(element: T): T => {
   const count = managedDataOptionCount(element);
   if (count === undefined) return element;
   const { type } = chooseManagedDataQuestionType(count, "single", "auto");
-  return type === element.type ? element : { ...element, type: type as T["type"] };
+  if (type === element.type) return element;
+  // A managed list is closed: drawn as a searchable list, it only accepts its own options.
+  // The stored type may not be a searchable list, so its strictValue cannot be relied on.
+  return {
+    ...element,
+    type: type as T["type"],
+    properties:
+      type === "combobox" ? { ...element.properties, strictValue: true } : element.properties,
+  };
 };
 
 /**
  * Changes how a question fed by managed data is presented: its type, `managedDisplay`, and the
- * properties that only some types have. `comboboxHint` is the searchable list's default help
+ * properties that only some types have. Its own `choices` are dropped: the template schema
+ * allows managed data or choices, not both. A searchable list is strict (only its options are
+ * accepted) unless the question says otherwise. `comboboxHint` is the searchable list's default help
  * text in each language: it is removed when leaving that type, and added on the way in when the
  * question has no help text of its own.
  */
@@ -128,6 +138,7 @@ export const setManagedDataPresentation = <T extends FormElement>(
   const auto = presentation.selection === "single" && presentation.display === "auto";
   const {
     managedDisplay: _managedDisplay,
+    choices: _choices,
     strictValue,
     sortOrder,
     validation,
@@ -158,7 +169,7 @@ export const setManagedDataPresentation = <T extends FormElement>(
               : (({ all: _all, ...kept }) => kept)(validation as typeof validation & { all?: boolean }),
         }
       : {}),
-    ...(type === "combobox" && strictValue !== undefined ? { strictValue } : {}),
+    ...(type === "combobox" ? { strictValue: strictValue ?? true } : {}),
     ...(type === "dropdown" && sortOrder !== undefined ? { sortOrder } : {}),
     ...(auto ? { managedDisplay: "auto" as const } : {}),
   };
