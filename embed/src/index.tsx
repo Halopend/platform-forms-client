@@ -15,9 +15,12 @@ import {
   unregisterManagedDataSource,
 } from "@lib/managedData";
 import type { ManagedDataSource } from "@lib/managedData";
+import { setRepeatingSetTargets } from "@lib/repeatingSetMapping";
+import type { RepeatingSetTarget } from "@lib/repeatingSetMapping";
 
 export { resolveManagedData } from "@lib/managedData";
 export type { ManagedDataItem, ManagedDataSetInfo, ManagedDataSource } from "@lib/managedData";
+export type { RepeatingSetTarget } from "@lib/repeatingSetMapping";
 
 export type Locale = "en" | "fr";
 
@@ -36,6 +39,8 @@ export interface MountOptions {
    * read in a web form.
    */
   managedDataSources?: ManagedDataSource[];
+  /** Tables a repeating set may map its rows to, offered under its Advanced settings. */
+  repeatingSetTargets?: RepeatingSetTarget[];
 }
 
 export interface Mounted {
@@ -87,6 +92,7 @@ export function mount(options: MountOptions): Mounted {
   const sources = options.managedDataSources ?? [];
   clearManagedDataCache();
   sources.forEach(registerManagedDataSource);
+  setRepeatingSetTargets(options.repeatingSetTargets);
   void i18n.changeLanguage(locale);
   navigate(`/${locale}/form-builder/${FORM_ID}/${mode === "player" ? "preview" : "edit"}`);
 
@@ -114,6 +120,7 @@ export function mount(options: MountOptions): Mounted {
       root.unmount();
       setHostCallbacks({});
       sources.forEach((source) => unregisterManagedDataSource(source.id));
+      setRepeatingSetTargets(undefined);
       clearStoredForm();
     },
   };

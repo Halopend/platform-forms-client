@@ -300,6 +300,8 @@ export interface ManagedDataSource {
   listDataSets(): ManagedDataSetInfo[] | Promise<ManagedDataSetInfo[]>;
   load(key: string): ManagedDataItem[] | Promise<ManagedDataItem[]>;
 }
+/** A table a repeating set may map its rows to; ref is "<sourceId>:<key>". */
+export interface RepeatingSetTarget { ref: string; en: string; fr: string }
 /** Copy of a template with every managed data reference replaced by its options. */
 export declare function resolveManagedData<T extends { elements?: unknown }>(form: T): Promise<T>;
 export interface MountOptions {
@@ -311,6 +313,8 @@ export interface MountOptions {
   onSubmit: (answers: Json) => void;
   onClose?: () => void;
   managedDataSources?: ManagedDataSource[];
+  /** Tables a repeating set may map its rows to, offered under its Advanced settings. */
+  repeatingSetTargets?: RepeatingSetTarget[];
 }
 export interface Mounted {
   flush: () => void;
