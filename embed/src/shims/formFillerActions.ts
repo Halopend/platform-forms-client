@@ -4,10 +4,10 @@ import { getCurrentForm, getHostCallbacks, Json } from "../host";
 import { getManagedDataItems, toManagedDataRefs } from "@lib/managedData";
 
 // Answers hold the label a person saw. For questions fed by managed data the stable value of
-// the chosen item is added under "managedDataValues", keyed by question id, so the answer still
-// identifies the item after its label changes.
+// the chosen item (a list of them for checkboxes) is added under "managedDataValues", keyed by
+// question id, so the answer still identifies the item after its label changes.
 const referenceValues = (values: Json, form: unknown) => {
-  const found: Record<string, { dataSet: string; value: string }> = {};
+  const found: Record<string, { dataSet: string; value: string | string[] }> = {};
   const elements = (form as { elements?: unknown[] } | undefined)?.elements;
   for (const element of Array.isArray(elements) ? elements : []) {
     const refs = toManagedDataRefs(
@@ -15,11 +15,18 @@ const referenceValues = (values: Json, form: unknown) => {
     );
     const id = String((element as { id?: unknown }).id);
     const answer = values[id];
-    if (refs.length === 0 || typeof answer !== "string" || answer === "") continue;
+    // One label for a single choice, a list of labels for checkboxes.
+    const labels = (Array.isArray(answer) ? answer : [answer]).filter(
+      (label): label is string => typeof label === "string" && label !== ""
+    );
+    if (refs.length === 0 || labels.length === 0) continue;
     for (const ref of refs) {
-      const item = getManagedDataItems(ref)?.find((it) => it.en === answer || it.fr === answer);
-      if (item?.value) {
-        found[id] = { dataSet: ref, value: item.value };
+      const items = getManagedDataItems(ref) ?? [];
+      const chosen = labels
+        .map((label) => items.find((it) => it.en === label || it.fr === label)?.value)
+        .filter((value): value is string => Boolean(value));
+      if (chosen.length > 0) {
+        found[id] = { dataSet: ref, value: Array.isArray(answer) ? chosen : chosen[0] };
         break;
       }
     }

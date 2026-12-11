@@ -283,7 +283,16 @@ writeFileSync(
 export type Locale = "en" | "fr";
 export type Mode = "builder" | "player";
 export interface ManagedDataItem { en: string; fr: string; value?: string }
-export interface ManagedDataSetInfo { key: string; en: string; fr: string }
+export type ManagedDataSelection = "single" | "multiple";
+export type ManagedDataDisplay = "auto" | "dropdown" | "list" | "search";
+export interface ManagedDataSetInfo {
+  key: string;
+  en: string;
+  fr: string;
+  /** What a new question for this data set starts with; the maker can change both. */
+  selection?: ManagedDataSelection;
+  display?: ManagedDataDisplay;
+}
 export interface ManagedDataSource {
   id: string;
   en: string;
