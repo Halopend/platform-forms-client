@@ -19,7 +19,8 @@ const listeners = new Set<() => void>();
 export const setRepeatingSetTargets = (next: readonly RepeatingSetTarget[] | undefined) => {
   const seen = new Set<string>();
   targets = (next ?? []).filter((target) => {
-    if (!target || !REF.test(target.ref) || seen.has(target.ref)) return false;
+    // 200 characters, as the template schema allows.
+    if (!target || target.ref.length > 200 || !REF.test(target.ref) || seen.has(target.ref)) return false;
     seen.add(target.ref);
     return typeof target.en === "string" && target.en.trim() !== "";
   });

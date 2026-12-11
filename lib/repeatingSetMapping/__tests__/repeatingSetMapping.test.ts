@@ -13,6 +13,7 @@ describe("repeating set targets", () => {
       { ref: "no-source", en: "Bad ref", fr: "" },
       { ref: "Dataverse:x", en: "Uppercase source", fr: "" },
       { ref: "dataverse:unnamed", en: " ", fr: "" },
+      { ref: `dataverse:${"k".repeat(191)}`, en: "Too long", fr: "" },
     ]);
     expect(getRepeatingSetTargets().map((target) => target.ref)).toEqual(["dataverse:projectExamples"]);
   });
