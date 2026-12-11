@@ -65,6 +65,11 @@ export const ReadOnly = ({ children }: React.PropsWithChildren) => {
         event.stopPropagation();
       }}
     >
+      {/* A submission's rows are as given: no adding or removing them. */}
+      <style>
+        {`[data-testid="submission"] [data-testid^="add-row-button"],
+          [data-testid="submission"] [data-testid^="delete-row-button"] { display: none !important; }`}
+      </style>
       {children}
     </div>
   );
