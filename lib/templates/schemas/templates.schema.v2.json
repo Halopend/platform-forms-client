@@ -650,6 +650,9 @@
               "type": "integer",
               "minimum": 1
             },
+            "repeatingSetMapping": {
+              "$ref": "#/definitions/repeatingSetMappingRef"
+            },
             "strictValue": {
               "description": "If set to true, the element will only accept values that are in the choices list.",
               "type": "boolean"
@@ -803,6 +806,12 @@
     "sortOrderEnum": {
       "type": "string",
       "enum": ["none", "ascending", "descending"]
+    },
+    "repeatingSetMappingRef": {
+      "description": "For a repeating set: the table its rows are saved to, as \"<sourceId>:<key>\" (see lib/repeatingSetMapping).",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*:[A-Za-z0-9_.~-]+$",
+      "maxLength": 200
     },
     "managedChoiceRef": {
       "description": "A managed data set: a built-in key, or \"<sourceId>:<key>\" for a data set from a registered data source (see lib/managedData).",
@@ -1137,11 +1146,12 @@
                 {
                   "type": "object",
                   "propertyNames": {
-                    "pattern": "^(?:titleEn|titleFr|descriptionEn|descriptionFr|conditionalRules|validation|maxNumberOfRows|dynamicRow|subElements)$"
+                    "pattern": "^(?:titleEn|titleFr|descriptionEn|descriptionFr|conditionalRules|validation|maxNumberOfRows|repeatingSetMapping|dynamicRow|subElements)$"
                   },
                   "properties": {
                     "validation": { "$ref": "#/definitions/validationSimple" },
                     "maxNumberOfRows": { "type": "integer", "minimum": 1, "maximum": 50 },
+                    "repeatingSetMapping": { "$ref": "#/definitions/repeatingSetMappingRef" },
                     "dynamicRow": {
                       "type": "object",
                       "properties": {

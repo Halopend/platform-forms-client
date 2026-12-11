@@ -129,6 +129,8 @@ export interface ElementProperties {
   subElements?: FormElement[];
   fileType?: string | string[] | undefined;
   maxNumberOfRows?: number;
+  /** For a repeating set: the table its rows are saved to, as "<sourceId>:<key>". */
+  repeatingSetMapping?: string;
   autoComplete?: string;
   dateFormat?: string;
   allowNegativeNumbers?: boolean;

@@ -1730,6 +1730,15 @@
     "dialog": {
       "customizeElement": "Adapter l'ensemble récurrent",
       "title": "Adapter l'ensemble récurrent",
+      "advanced": {
+        "title": "Paramètres avancés",
+        "mapping": {
+          "label": "Associer les rangées à",
+          "description": "La table à laquelle correspond chaque rangée de cet ensemble, pour que les rangées soumises puissent y être conservées comme enregistrements.",
+          "none": "Aucune association",
+          "unavailable": "{{ref}} (non offerte ici)"
+        }
+      },
       "english": "Anglais",
       "french": "Français",
       "cancel": "Annuler",

@@ -8,6 +8,8 @@ import { EventKeys, useCustomEvent } from "@lib/hooks/useCustomEvent";
 import { FormElementWithIndex } from "@lib/types/form-builder-types";
 
 import { dynamicRowType } from "@gcforms/types";
+import { repeatingSetTargetName } from "@lib/repeatingSetMapping";
+import { useRepeatingSetTargets } from "@lib/repeatingSetMapping/useRepeatingSetTargets";
 
 type DynamicRowDialogEventDetails = {
   item: FormElementWithIndex;
@@ -30,7 +32,8 @@ export const TextInput = ({ label, children }: { label: string; children: React.
 export const DynamicRowDialog = () => {
   const dialog = useDialogRef();
   const { Event } = useCustomEvent();
-  const { t } = useTranslation("form-builder");
+  const { t, i18n } = useTranslation("form-builder");
+  const targets = useRepeatingSetTargets();
 
   const [item, setItem] = useState<FormElementWithIndex | null>(null);
   const [isOpen, setIsOpen] = useState(false);
@@ -197,7 +200,7 @@ export const DynamicRowDialog = () => {
             </div>
 
             {/* Remove button input */}
-            <div>
+            <div className="mb-8">
               <label className="mb-4 block font-bold">
                 {t("dynamicRow.dialog.removeButton.title")}
               </label>
@@ -221,6 +224,51 @@ export const DynamicRowDialog = () => {
                 />
               </TextInput>
             </div>
+
+            {/* Advanced: the table the rows map to, offered by the host (lib/repeatingSetMapping). */}
+            {(targets.length > 0 || item.properties.repeatingSetMapping) && (
+              <details data-testid="dynamic-row-advanced" open={!!item.properties.repeatingSetMapping}>
+                <summary className="mb-4 cursor-pointer font-bold">
+                  {t("dynamicRow.dialog.advanced.title")}
+                </summary>
+                <label htmlFor={`repeatingSetMapping-${item.id}`} className="mb-2 block font-bold">
+                  {t("dynamicRow.dialog.advanced.mapping.label")}
+                </label>
+                <p id={`repeatingSetMapping-${item.id}-hint`} className="mb-4 text-sm">
+                  {t("dynamicRow.dialog.advanced.mapping.description")}
+                </p>
+                <select
+                  id={`repeatingSetMapping-${item.id}`}
+                  data-testid="repeating-set-mapping"
+                  aria-describedby={`repeatingSetMapping-${item.id}-hint`}
+                  className="form-builder-dropdown my-0 inline-block min-w-[300px] cursor-pointer text-black-default"
+                  value={item.properties.repeatingSetMapping ?? ""}
+                  onChange={(e) => {
+                    const ref = e.target.value;
+                    const properties = { ...item.properties };
+                    if (ref) properties.repeatingSetMapping = ref;
+                    else delete properties.repeatingSetMapping;
+                    setItem({ ...item, properties });
+                  }}
+                >
+                  <option value="">{t("dynamicRow.dialog.advanced.mapping.none")}</option>
+                  {targets.map((target) => (
+                    <option key={target.ref} value={target.ref}>
+                      {repeatingSetTargetName(target, i18n.language)}
+                    </option>
+                  ))}
+                  {/* A mapping made where other tables were offered stays visible, not silently lost. */}
+                  {item.properties.repeatingSetMapping &&
+                    !targets.some((target) => target.ref === item.properties.repeatingSetMapping) && (
+                      <option value={item.properties.repeatingSetMapping}>
+                        {t("dynamicRow.dialog.advanced.mapping.unavailable", {
+                          ref: item.properties.repeatingSetMapping,
+                        })}
+                      </option>
+                    )}
+                </select>
+              </details>
+            )}
           </div>
         </Dialog>
       )}
