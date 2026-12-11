@@ -313,7 +313,7 @@
       },
       "display": {
         "label": "Show the options as",
-        "auto": "Chosen from the list size ({{type}})",
+        "auto": "Default ({{type}})",
         "dropdown": "A dropdown",
         "list": "The full list",
         "search": "A searchable list",
