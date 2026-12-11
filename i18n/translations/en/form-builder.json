@@ -1721,6 +1721,15 @@
     "dialog": {
       "customizeElement": "Customize repeating set",
       "title": "Customize repeating set",
+      "advanced": {
+        "title": "Advanced",
+        "mapping": {
+          "label": "Map rows to",
+          "description": "The table each row of this set corresponds to, so that the rows people submit can be kept as records there.",
+          "none": "Not mapped",
+          "unavailable": "{{ref}} (not offered here)"
+        }
+      },
       "english": "English",
       "french": "French",
       "cancel": "Cancel",

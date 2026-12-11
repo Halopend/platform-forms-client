@@ -104,6 +104,7 @@ const allowedPropertiesByType: Record<StrictElementType, readonly string[]> = {
     "conditionalRules",
     "validation",
     "maxNumberOfRows",
+    "repeatingSetMapping",
     "dynamicRow",
     "subElements",
   ],
