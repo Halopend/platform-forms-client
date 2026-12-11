@@ -12,8 +12,7 @@ import { allowedTemplates, TemplateTypes } from "@lib/utils/form-builder";
 import { getManagedDataItems, listManagedDataSets, loadManagedData } from "@lib/managedData";
 import {
   applyManagedDataSet,
-  chooseManagedDataQuestionType,
-  ManagedDataQuestionType,
+  ManagedDataPresentation,
   parseManagedDataElementType,
 } from "@lib/utils/form-builder/managedDataElement";
 import {
@@ -77,21 +76,26 @@ export const useHandleAdd = () => {
 
   // A combobox fed by a managed data set, titled with the data set's name.
   const createManagedData = useCallback(
-    async (ref: string, chosenType?: ManagedDataQuestionType) => {
+    async (ref: string, chosen?: ManagedDataPresentation) => {
       const [item, sets] = await Promise.all([
         create(FormElementTypes.combobox),
         listManagedDataSets(),
-        // The default question type depends on the number of options.
-        chosenType ? undefined : loadManagedData([ref]),
+        // An automatic display depends on the number of options.
+        loadManagedData([ref]),
       ]);
       const set = sets.find((candidate) => candidate.ref === ref);
-      const questionType =
-        chosenType ??
-        chooseManagedDataQuestionType(getManagedDataItems(ref)?.length, set?.selection, set?.display)
-          .type;
       return applyManagedDataSet(item, ref, {
-        questionType,
+        presentation: chosen ?? {
+          selection: set?.selection ?? "single",
+          display: set?.display ?? "auto",
+        },
+        count: getManagedDataItems(ref)?.length,
         names: set && { en: set.en, fr: set.fr },
+        // A new searchable list comes with its default help text, in both languages.
+        comboboxHint: {
+          en: item.properties.descriptionEn ?? "",
+          fr: item.properties.descriptionFr ?? "",
+        },
       });
     },
     [create]
@@ -129,7 +133,7 @@ export const useHandleAdd = () => {
 
     const managedData = parseManagedDataElementType(type);
     const item = managedData
-      ? await createManagedData(managedData.ref, managedData.questionType)
+      ? await createManagedData(managedData.ref, managedData.presentation)
       : await create(type as FormElementTypes);
 
     // Set default properties based on element type
@@ -189,7 +193,7 @@ export const useHandleAdd = () => {
 
       const managedData = parseManagedDataElementType(type);
       const item = managedData
-        ? await createManagedData(managedData.ref, managedData.questionType)
+        ? await createManagedData(managedData.ref, managedData.presentation)
         : await create(type as FormElementTypes);
 
       // Set default properties based on element type

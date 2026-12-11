@@ -5,6 +5,7 @@ import { gcformsManagedDataSource } from "./sources/gcforms";
 export * from "./types";
 export * from "./registry";
 export * from "./resolve";
+export * from "./presentation";
 export { createStaticManagedDataSource, type StaticDataSet } from "./sources/static";
 export { createHttpManagedDataSource } from "./sources/http";
 

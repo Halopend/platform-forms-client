@@ -11,23 +11,22 @@ import {
   Label,
   Radio,
 } from "@clientComponents/forms";
-import { getManagedDataFailure, getManagedDataItems } from "@lib/managedData";
-import type { ManagedDataDisplay, ManagedDataSelection } from "@lib/managedData/types";
-import { useManagedData } from "@lib/managedData/useManagedData";
-import type { ManagedDataSetListing } from "@lib/managedData/useManagedDataSets";
-import { FormElementTypes } from "@lib/types";
 import {
   chooseManagedDataQuestionType,
-  toManagedDataElementType,
-} from "@lib/utils/form-builder/managedDataElement";
+  getManagedDataFailure,
+  getManagedDataItems,
+} from "@lib/managedData";
+import { useManagedData } from "@lib/managedData/useManagedData";
+import {
+  ManagedDataPresentationFields,
+  type ManagedDataPresentationValue,
+} from "@formBuilder/components/shared/ManagedDataPresentationFields";
+import type { ManagedDataSetListing } from "@lib/managedData/useManagedDataSets";
+import { FormElementTypes } from "@lib/types";
+import { toManagedDataElementType } from "@lib/utils/form-builder/managedDataElement";
 
 /** Options drawn in a full-list preview; the rest are summarised. */
 const PREVIEW_LIST_MAX = 8;
-
-const DISPLAYS: ManagedDataDisplay[] = ["auto", "dropdown", "list", "search"];
-const SELECTIONS: ManagedDataSelection[] = ["single", "multiple"];
-
-const selectClass = "gc-dropdown mb-0 mt-1 w-full max-w-full";
 
 /**
  * Description panel for a managed data set entry in the "Add form element" dialog. The maker
@@ -52,20 +51,23 @@ export const ManagedDataSet = ({
   const failed = getManagedDataFailure(dataSet.ref);
   const name = dataSet[lang];
 
-  const [selection, setSelection] = useState<ManagedDataSelection>(dataSet.selection ?? "single");
-  const [display, setDisplay] = useState<ManagedDataDisplay>(dataSet.display ?? "auto");
+  const initial = (): ManagedDataPresentationValue => ({
+    selection: dataSet.selection ?? "single",
+    display: dataSet.display ?? "auto",
+  });
+  const [presentation, setPresentation] = useState(initial);
   useEffect(() => {
-    setSelection(dataSet.selection ?? "single");
-    setDisplay(dataSet.display ?? "auto");
+    setPresentation(initial());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dataSet.ref, dataSet.selection, dataSet.display]);
 
   const count = ready && !failed ? items?.length : undefined;
-  const { type } = chooseManagedDataQuestionType(count, selection, display);
-  const automatic = chooseManagedDataQuestionType(count, selection, "auto").type;
+  const { type } = chooseManagedDataQuestionType(count, presentation.selection, presentation.display);
 
+  // The Add button creates the question as chosen here.
   useEffect(() => {
-    onAddTypeChange?.(toManagedDataElementType(dataSet.ref, type));
-  }, [onAddTypeChange, dataSet.ref, type]);
+    onAddTypeChange?.(toManagedDataElementType(dataSet.ref, presentation));
+  }, [onAddTypeChange, dataSet.ref, presentation]);
 
   const labels = (items ?? []).map((item) => item[lang]);
   const shown = labels.slice(0, PREVIEW_LIST_MAX);
@@ -83,58 +85,14 @@ export const ManagedDataSet = ({
             : t("addElementDialog.managedData.count", { count: items?.length ?? 0 })}
       </p>
 
-      <div className="mb-4 grid grid-cols-2 gap-4">
-        <div>
-          <label htmlFor="managed-data-selection" className="text-sm font-bold">
-            {t("addElementDialog.managedData.selection.label")}
-          </label>
-          <select
-            id="managed-data-selection"
-            data-testid="managed-data-selection"
-            className={selectClass}
-            value={selection}
-            onChange={(event) => setSelection(event.target.value as ManagedDataSelection)}
-          >
-            {SELECTIONS.map((option) => (
-              <option key={option} value={option}>
-                {t(`addElementDialog.managedData.selection.${option}`)}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div>
-          <label htmlFor="managed-data-display" className="text-sm font-bold">
-            {t("addElementDialog.managedData.display.label")}
-          </label>
-          <select
-            id="managed-data-display"
-            data-testid="managed-data-display"
-            className={selectClass}
-            value={display}
-            onChange={(event) => setDisplay(event.target.value as ManagedDataDisplay)}
-            aria-describedby={selection === "multiple" ? "managed-data-display-note" : undefined}
-          >
-            {DISPLAYS.map((option) => (
-              <option
-                key={option}
-                value={option}
-                disabled={selection === "multiple" && (option === "dropdown" || option === "search")}
-              >
-                {option === "auto"
-                  ? t("addElementDialog.managedData.display.auto", {
-                      type: t(`addElementDialog.managedData.questionType.${automatic}`),
-                    })
-                  : t(`addElementDialog.managedData.display.${option}`)}
-              </option>
-            ))}
-          </select>
-        </div>
+      <div className="mb-4">
+        <ManagedDataPresentationFields
+          idPrefix="managed-data"
+          value={presentation}
+          count={count}
+          onChange={setPresentation}
+        />
       </div>
-      {selection === "multiple" && (
-        <p id="managed-data-display-note" className="text-sm">
-          {t("addElementDialog.managedData.display.multipleListOnly")}
-        </p>
-      )}
 
       {ready && !failed && (
         <ExampleWrapper>

@@ -811,6 +811,11 @@
         { "type": "string", "pattern": "^[a-z][a-z0-9-]*:[A-Za-z0-9_.~-]+$", "maxLength": 200 }
       ]
     },
+    "managedDisplayType": {
+      "description": "For a question fed by managed data: \"auto\" chooses a full list, dropdown or searchable list from the number of options each time the form is shown.",
+      "type": "string",
+      "enum": ["auto"]
+    },
     "managedChoicesType": {
       "oneOf": [
         { "$ref": "#/definitions/managedChoiceRef" },
@@ -970,12 +975,13 @@
                 {
                   "type": "object",
                   "propertyNames": {
-                    "pattern": "^(?:questionId|tags|titleEn|titleFr|descriptionEn|descriptionFr|conditionalRules|validation|choices|managedChoices|sortOrder)$"
+                    "pattern": "^(?:questionId|tags|titleEn|titleFr|descriptionEn|descriptionFr|conditionalRules|validation|choices|managedChoices|managedDisplay|sortOrder)$"
                   },
                   "properties": {
                     "validation": { "$ref": "#/definitions/validationSimple" },
                     "choices": { "$ref": "#/definitions/choicesArray" },
                     "managedChoices": { "$ref": "#/definitions/managedChoicesType" },
+                    "managedDisplay": { "$ref": "#/definitions/managedDisplayType" },
                     "sortOrder": { "$ref": "#/definitions/sortOrderEnum" }
                   },
                   "required": ["validation"],
@@ -1000,12 +1006,13 @@
                 {
                   "type": "object",
                   "propertyNames": {
-                    "pattern": "^(?:questionId|tags|titleEn|titleFr|descriptionEn|descriptionFr|conditionalRules|validation|choices|managedChoices)$"
+                    "pattern": "^(?:questionId|tags|titleEn|titleFr|descriptionEn|descriptionFr|conditionalRules|validation|choices|managedChoices|managedDisplay)$"
                   },
                   "properties": {
                     "validation": { "$ref": "#/definitions/validationSimple" },
                     "choices": { "$ref": "#/definitions/choicesArray" },
-                    "managedChoices": { "$ref": "#/definitions/managedChoicesType" }
+                    "managedChoices": { "$ref": "#/definitions/managedChoicesType" },
+                    "managedDisplay": { "$ref": "#/definitions/managedDisplayType" }
                   },
                   "required": ["validation"],
                   "if": { "not": { "required": ["managedChoices"] } },
@@ -1058,12 +1065,13 @@
                 {
                   "type": "object",
                   "propertyNames": {
-                    "pattern": "^(?:questionId|tags|titleEn|titleFr|descriptionEn|descriptionFr|conditionalRules|validation|choices|managedChoices|strictValue)$"
+                    "pattern": "^(?:questionId|tags|titleEn|titleFr|descriptionEn|descriptionFr|conditionalRules|validation|choices|managedChoices|managedDisplay|strictValue)$"
                   },
                   "properties": {
                     "validation": { "$ref": "#/definitions/validationSimple" },
                     "choices": { "$ref": "#/definitions/choicesArray" },
                     "managedChoices": { "$ref": "#/definitions/managedChoicesType" },
+                    "managedDisplay": { "$ref": "#/definitions/managedDisplayType" },
                     "strictValue": { "type": "boolean" }
                   },
                   "required": ["validation"],

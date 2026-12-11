@@ -124,6 +124,8 @@ export interface ElementProperties {
   validation?: ValidationProperties | undefined;
   choices?: PropertyChoices[];
   managedChoices?: string | string[];
+  /** For a question fed by managed data: "auto" settles its type from the number of options. */
+  managedDisplay?: "auto";
   subElements?: FormElement[];
   fileType?: string | string[] | undefined;
   maxNumberOfRows?: number;

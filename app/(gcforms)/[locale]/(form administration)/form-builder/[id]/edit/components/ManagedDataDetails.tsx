@@ -8,14 +8,51 @@ import {
   listManagedDataSets,
   toManagedDataRefs,
 } from "@lib/managedData";
+import {
+  managedDataOptionCount,
+  managedDataPresentationOf,
+  setManagedDataPresentation,
+} from "@lib/managedData";
 import { useManagedData } from "@lib/managedData/useManagedData";
+import { useTemplateStore } from "@lib/store/useTemplateStore";
+import {
+  ManagedDataPresentationFields,
+  type ManagedDataPresentationValue,
+} from "@formBuilder/components/shared/ManagedDataPresentationFields";
 
 export const ManagedDataDetails = ({ item }: { item: FormElement }) => {
   const { t, i18n } = useTranslation("form-builder");
   const lang = i18n.language === "fr" ? "fr" : "en";
   const refs = toManagedDataRefs(item.properties.managedChoices);
   const [names, setNames] = useState<Record<string, string>>({});
-  useManagedData([item]);
+  const { ready } = useManagedData([item]);
+  const { updateField, propertyPath } = useTemplateStore((s) => ({
+    updateField: s.updateField,
+    propertyPath: s.propertyPath,
+  }));
+  const count = ready ? managedDataOptionCount(item) : undefined;
+
+  // Switches the question between dropdown, radio buttons, checkboxes and searchable list.
+  const changePresentation = (presentation: ManagedDataPresentationValue) => {
+    const hint = (lang: "en" | "fr") => {
+      const text = i18n.getFixedT(lang, "form-builder")("defaultElementDescription.combobox");
+      return text === "defaultElementDescription.combobox" ? undefined : text;
+    };
+    const en = hint("en");
+    const fr = hint("fr");
+    const next = setManagedDataPresentation(
+      item,
+      presentation,
+      count,
+      en !== undefined && fr !== undefined ? { en, fr } : undefined
+    );
+    // propertyPath also finds questions inside a repeating set.
+    const propertiesPath = propertyPath(item.id, "managedChoices").replace(/\.managedChoices$/, "");
+    updateField(propertiesPath, next.properties);
+    if (next.type !== item.type) {
+      updateField(propertiesPath.replace(/\.properties$/, ".type"), next.type);
+    }
+  };
 
   useEffect(() => {
     let current = true;
@@ -41,7 +78,7 @@ export const ManagedDataDetails = ({ item }: { item: FormElement }) => {
           />
         </Tooltip.Info>
       </div>
-      <ul>
+      <ul className="mb-4">
         {refs.map((ref) => {
           const failure = getManagedDataFailure(ref);
           return (
@@ -56,6 +93,13 @@ export const ManagedDataDetails = ({ item }: { item: FormElement }) => {
           );
         })}
       </ul>
+      <ManagedDataPresentationFields
+        idPrefix={`managed-data-${item.id}`}
+        value={managedDataPresentationOf(item)}
+        count={count}
+        onChange={changePresentation}
+        columns={1}
+      />
     </div>
   );
 };
