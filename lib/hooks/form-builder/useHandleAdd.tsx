@@ -9,6 +9,11 @@ import { getDefaultFileGroupTypes } from "@lib/fileInput/fileGroupsToFileTypes";
 import { MAX_DYNAMIC_ROW_AMOUNT } from "@root/constants";
 
 import { allowedTemplates, TemplateTypes } from "@lib/utils/form-builder";
+import { listManagedDataSets } from "@lib/managedData";
+import {
+  applyManagedDataSet,
+  managedDataRefFromElementType,
+} from "@lib/utils/form-builder/managedDataElement";
 import {
   defaultField,
   filterElementPropertiesByType,
@@ -68,6 +73,19 @@ export const useHandleAdd = () => {
     return filterElementPropertiesByType(item);
   }, []);
 
+  // A combobox fed by a managed data set, titled with the data set's name.
+  const createManagedData = useCallback(
+    async (ref: string) => {
+      const [item, sets] = await Promise.all([
+        create(FormElementTypes.combobox),
+        listManagedDataSets(),
+      ]);
+      const set = sets.find((candidate) => candidate.ref === ref);
+      return applyManagedDataSet(item, ref, set && { en: set.en, fr: set.fr });
+    },
+    [create]
+  );
+
   const loadError = t("failedToReadFormFile");
 
   // Note: For Sub elements see handleAddSubElement (below)
@@ -98,7 +116,10 @@ export const useHandleAdd = () => {
       return id;
     }
 
-    const item = await create(type as FormElementTypes);
+    const managedDataRef = managedDataRefFromElementType(type);
+    const item = managedDataRef
+      ? await createManagedData(managedDataRef)
+      : await create(type as FormElementTypes);
 
     // Set default properties based on element type
     if (item.type === FormElementTypes.fileInput) {
@@ -155,7 +176,10 @@ export const useHandleAdd = () => {
         }
       }
 
-      const item = await create(type as FormElementTypes);
+      const managedDataRef = managedDataRefFromElementType(type);
+      const item = managedDataRef
+        ? await createManagedData(managedDataRef)
+        : await create(type as FormElementTypes);
 
       // Set default properties based on element type
       switch (item.type) {
@@ -171,7 +195,7 @@ export const useHandleAdd = () => {
 
       return id;
     },
-    [addSubItem, create, setChangeKey, loadError]
+    [addSubItem, create, createManagedData, setChangeKey, loadError]
   );
 
   return { handleAddElement, handleAddSubElement, create };

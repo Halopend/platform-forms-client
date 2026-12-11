@@ -20,6 +20,9 @@ import {
 import dynamic from "next/dynamic";
 
 import { useIsAdminUser } from "./useIsAdminUser";
+import { DEFAULT_SOURCE_ID, getManagedDataSources } from "@lib/managedData";
+import { useManagedDataSets } from "@lib/managedData/useManagedDataSets";
+import { toManagedDataElementType } from "@lib/utils/form-builder/managedDataElement";
 
 import { ElementOptionsFilter, ElementOption } from "../../types/form-builder-types";
 
@@ -157,6 +160,13 @@ const FormattedDate = dynamic(
     ),
   { ssr: false, loading: () => <DescriptionLoading /> }
 );
+const ManagedDataSet = dynamic(
+  () =>
+    import(
+      "@formBuilder/[id]/edit/components/elements/element-dialog/descriptions/ManagedDataSet"
+    ).then((mod) => ({ default: mod.ManagedDataSet })),
+  { ssr: false, loading: () => <DescriptionLoading /> }
+);
 const CustomJson = dynamic(
   () =>
     import("@formBuilder/[id]/edit/components/elements/element-dialog/descriptions/CustomJson").then(
@@ -168,15 +178,19 @@ const CustomJson = dynamic(
 export const Groups = {
   BASIC: "basic",
   PRESET: "preset",
+  MANAGED_DATA: "managedData",
   OTHER: "other",
 } as const;
 export type Groups = (typeof Groups)[keyof typeof Groups];
 
 export const useElementOptions = (filterElements?: ElementOptionsFilter | undefined) => {
-  const { t } = useTranslation("form-builder");
+  const { t, i18n } = useTranslation("form-builder");
+  const lang = i18n.language === "fr" ? "fr" : "en";
+  const managedDataSets = useManagedDataSets();
   const groups = {
     basic: { id: "basic", value: t("addElementDialog.categories.basic") },
     preset: { id: "preset", value: t("addElementDialog.categories.preset") },
+    managedData: { id: "managedData", value: t("addElementDialog.categories.managedData") },
     other: { id: "other", value: t("addElementDialog.categories.other") },
   };
 
@@ -209,6 +223,26 @@ export const useElementOptions = (filterElements?: ElementOptionsFilter | undefi
     className: "",
     group: groups.preset,
   };
+
+  // Data sets from sources the host registered. The built-in lists already have their own
+  // entries (for example "departments") and are not repeated here.
+  const sourceNames = new Map(getManagedDataSources().map((source) => [source.id, source[lang]]));
+  const managedDataOptions: ElementOption[] = (managedDataSets ?? [])
+    .filter((set) => set.sourceId !== DEFAULT_SOURCE_ID)
+    .map((set) => ({
+      id: toManagedDataElementType(set.ref),
+      value: set[lang],
+      icon: SelectMenuIcon,
+      description: ManagedDataSet,
+      descriptionProps: { dataSet: set, sourceName: sourceNames.get(set.sourceId) ?? set.sourceId },
+      texts: {
+        title: set[lang],
+        description: "",
+        addElement: t("addElementDialog.managedData.addElement", { name: set[lang] }),
+      },
+      className: "",
+      group: groups.managedData,
+    }));
 
   const elementOptions: ElementOption[] = [
     {
@@ -346,6 +380,7 @@ export const useElementOptions = (filterElements?: ElementOptionsFilter | undefi
       group: groups.other,
     },
     ...(allowCustomJson ? [{ ...(customJsonOption as ElementOption) }] : []),
+    ...managedDataOptions,
   ];
 
   return filterElements

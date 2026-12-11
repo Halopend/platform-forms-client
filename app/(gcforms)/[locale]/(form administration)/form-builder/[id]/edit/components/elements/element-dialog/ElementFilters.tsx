@@ -97,6 +97,15 @@ export const ElementFilters = ({
             {t("addElementDialog.filters.preset")}
           </Pill>
         )}
+        {activeGroups.includes(Groups.MANAGED_DATA) && (
+          <Pill
+            selectedGroup={selectedGroup}
+            setSelectedGroup={setSelectedGroup}
+            group={Groups.MANAGED_DATA}
+          >
+            {t("addElementDialog.filters.managedData")}
+          </Pill>
+        )}
         {activeGroups.includes(Groups.OTHER) && (
           <Pill
             selectedGroup={selectedGroup}

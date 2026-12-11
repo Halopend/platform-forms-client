@@ -96,11 +96,15 @@ export const ElementDialog = ({
   let id: FormElementTypes | undefined;
   let value = "";
   let Description = null;
+  let texts: ElementOption["texts"];
+  let descriptionProps: ElementOption["descriptionProps"];
 
   if (elementOptions[selectedElement]) {
     id = elementOptions[selectedElement].id as FormElementTypes;
     value = elementOptions[selectedElement].value;
     Description = elementOptions[selectedElement].description;
+    texts = elementOptions[selectedElement].texts;
+    descriptionProps = elementOptions[selectedElement].descriptionProps;
   }
 
   const handleAdd = useCallback(() => {
@@ -166,8 +170,9 @@ export const ElementDialog = ({
               <div data-testid="element-description-content" aria-live="polite">
                 {Description && (
                   <Description
-                    title={t(`addElementDialog.${id}.title`)}
-                    description={t(`addElementDialog.${id}.description`)}
+                    title={texts?.title ?? t(`addElementDialog.${id}.title`)}
+                    description={texts?.description ?? t(`addElementDialog.${id}.description`)}
+                    {...descriptionProps}
                   />
                 )}
               </div>
@@ -179,7 +184,9 @@ export const ElementDialog = ({
         <ElementDialogFooter>
           <Button dataTestId="element-description-add-element" onClick={handleAdd}>
             <>
-              {id
+              {texts
+                ? texts.addElement
+                : id
                 ? `${t(`addElementDialog.addElement.${id}`)}`
                 : `{t("addElementDialog.addButton")}`}
             </>

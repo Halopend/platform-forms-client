@@ -70,8 +70,13 @@ export interface ElementOption {
     | "address"
     | "addressComplete"
     | "departments"
-    | "customJson";
+    | "customJson"
+    | `managedData:${string}`;
   value: string;
+  /** Texts for the dialog when they cannot be looked up from `id` (entries made at run time). */
+  texts?: { title: string; description: string; addElement: string };
+  /** Extra props for `description`. */
+  descriptionProps?: Record<string, unknown>;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   icon?: JSXElementConstructor<any> | ComponentType | JSX.Element | any;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
