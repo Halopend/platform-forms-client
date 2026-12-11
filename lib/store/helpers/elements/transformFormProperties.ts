@@ -35,6 +35,15 @@ const updateNumberInputType = (element: FormElement) => {
   }
 };
 
+// Questions fed by managed data were once saved with an empty `choices` beside `managedChoices`;
+// the template schema allows one or the other, so such a form could not be saved again.
+const dropChoicesBesideManagedData = (element: FormElement) => {
+  const properties = element.properties;
+  if (properties?.managedChoices && Array.isArray(properties.choices) && !properties.choices.length) {
+    delete properties.choices;
+  }
+};
+
 const cleanFormStructure = (form: FormProperties) => {
   // Make sure groups exist before we use them to decide which elements are valid.
   const cleanedForm = initializeGroups({ ...form });
@@ -82,12 +91,14 @@ const cleanElements = (form: FormProperties) => {
     cleanElementRules(form.elements, element);
     ensureUUID(element);
     updateNumberInputType(element);
+    dropChoicesBesideManagedData(element);
 
     // subElements can't have conditionalRules, so only
-    // ensureUUID/updateNumberInputType apply to subElements
+    // ensureUUID/updateNumberInputType/dropChoicesBesideManagedData apply to subElements
     element.properties?.subElements?.forEach((subElement) => {
       ensureUUID(subElement);
       updateNumberInputType(subElement);
+      dropChoicesBesideManagedData(subElement);
     });
   });
 };
@@ -126,6 +137,9 @@ export const transform: TemplateStore<"transform"> = (set) => () => {
       if (element.uuid === undefined) {
         state.form.elements[index] = { ...element, uuid: uuid() };
       }
+
+      dropChoicesBesideManagedData(state.form.elements[index]);
+      state.form.elements[index].properties?.subElements?.forEach(dropChoicesBesideManagedData);
 
       const rules = hasCleanedRules(state.form.elements, state.form.elements[index]);
 
