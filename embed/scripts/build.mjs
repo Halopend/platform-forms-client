@@ -281,7 +281,7 @@ writeFileSync(
   path.join(dist, "app.d.ts"),
   `export type Json = Record<string, unknown>;
 export type Locale = "en" | "fr";
-export type Mode = "builder" | "player";
+export type Mode = "builder" | "player" | "submission";
 export interface ManagedDataItem { en: string; fr: string; value?: string }
 export type ManagedDataSelection = "single" | "multiple";
 export type ManagedDataDisplay = "auto" | "dropdown" | "list" | "search";
@@ -312,6 +312,8 @@ export interface MountOptions {
   onTemplateChange: (templateJson: string) => void;
   onSubmit: (answers: Json) => void;
   onClose?: () => void;
+  /** Submission mode: the answers to show in the form, read-only. */
+  answers?: Json;
   managedDataSources?: ManagedDataSource[];
   /** Tables a repeating set may map its rows to, offered under its Advanced settings. */
   repeatingSetTargets?: RepeatingSetTarget[];

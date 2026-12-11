@@ -33,6 +33,8 @@ export interface MountOptions {
   onTemplateChange: (templateJson: string) => void;
   onSubmit: (answers: Json) => void;
   onClose?: () => void;
+  /** Submission mode: the answers to show in the form, read-only. */
+  answers?: Json;
   /**
    * GC Forms managed data sources to add, for this mount, to the built-in lists. The host
    * decides per context: what a maker may read in the builder is not what a respondent may
@@ -102,6 +104,7 @@ export function mount(options: MountOptions): Mounted {
     <ErrorBoundary>
       <App
         mode={mode}
+        answers={options.answers}
         locale={locale}
         template={template as FormProperties | undefined}
         onTemplateChange={onTemplateChange}

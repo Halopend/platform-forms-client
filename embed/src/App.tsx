@@ -34,10 +34,12 @@ import { useTranslation } from "./shims/i18n-client";
 import { navigate, usePathname } from "./shims/next-navigation";
 import { FORM_ID } from "./host";
 
-export type Mode = "builder" | "player";
+export type Mode = "builder" | "player" | "submission";
 
 export interface AppProps {
   mode: Mode;
+  /** Submission mode: the answers to show, filled in and read-only. */
+  answers?: Record<string, unknown>;
   locale: Language;
   template: FormProperties | undefined;
   onTemplateChange: (templateJson: string) => void;
@@ -249,16 +251,17 @@ const Shell = ({ locale, onClose }: { locale: Language; onClose?: () => void }) 
   );
 };
 
-const Player = () => (
+const Player = ({ submission }: { submission?: Record<string, unknown> }) => (
   <div className="bg-white p-4" onClick={guardLinks}>
     <ToastContainer containerId="default" />
     <ToastContainer limit={1} containerId="wide" autoClose={10000} width="600px" />
-    <PreviewScreen />
+    <PreviewScreen submission={submission} />
   </div>
 );
 
 export const App = ({
   mode,
+  answers,
   locale,
   template,
   onTemplateChange,
@@ -276,7 +279,7 @@ export const App = ({
                 <Shell locale={locale} onClose={onClose} />
               </>
             ) : (
-              <Player />
+              <Player submission={mode === "submission" ? (answers ?? {}) : undefined} />
             )}
           </GroupStoreProvider>
         </RefStoreProvider>

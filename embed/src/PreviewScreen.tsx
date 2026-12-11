@@ -6,8 +6,11 @@ import React, { useState } from "react";
 import { useTranslation } from "./shims/i18n-client";
 import { PreviewNavigation } from "@formBuilder/[id]/preview/PreviewNavigation";
 import { PreviewFormWrapper } from "@formBuilder/[id]/preview/PreviewFormWrapper";
-import { getRenderedForm } from "@lib/formBuilder";
-import { FormProperties, PublicFormRecord } from "@lib/types";
+import { getRenderedForm, mergeFormValuesWithInitialValues } from "@lib/formBuilder";
+import { FormProperties, PublicFormRecord, Responses } from "@lib/types";
+import { Form } from "@clientComponents/forms/Form/Form";
+import { answersIn, visitedPages } from "./submission";
+import { ReadOnly } from "./ReadOnly";
 import { RichText } from "@clientComponents/forms";
 import { GcdsH1 } from "@serverComponents/globals/GcdsH1";
 import { GcdsHeader } from "@serverComponents/globals/GcdsHeader/GcdsHeader";
@@ -24,7 +27,11 @@ import { defaultForm } from "@lib/store/defaults";
 import { useManagedData } from "@lib/managedData/useManagedData";
 import { FORM_ID, setCurrentForm } from "./host";
 
-export const PreviewScreen = () => {
+/**
+ * The form as respondents see it. With `submission`, the answers someone gave, filled in and
+ * read-only: no submit button, no language toggle, every page shown.
+ */
+export const PreviewScreen = ({ submission }: { submission?: Record<string, unknown> } = {}) => {
   const { getSchema, getSecurityAttribute, changeKey } = useTemplateStore((s) => ({
     getSchema: s.getSchema,
     getSecurityAttribute: s.getSecurityAttribute,
@@ -40,9 +47,14 @@ export const PreviewScreen = () => {
   const { t } = useTranslation(["common", "form-builder", "confirmation"]);
   const [sent, setSent] = useState<string | null>();
 
+  const schema = safeJSONParse<FormProperties>(getSchema()) || defaultForm;
+  const language = translationLanguagePriority;
+  // Choice answers in the viewer's language (once managed lists are loaded, see below), and only
+  // the pages they led through.
+  const shown = submission ? answersIn(schema, submission, language) : undefined;
   const formRecord: PublicFormRecord = {
     id: FORM_ID,
-    form: safeJSONParse<FormProperties>(getSchema()) || defaultForm,
+    form: shown ? visitedPages(schema, shown) : schema,
     isPublished: false,
     securityAttribute: getSecurityAttribute(),
   };
@@ -52,7 +64,6 @@ export const PreviewScreen = () => {
   // Lists from asynchronous sources (Dataverse) are loaded before the form is drawn.
   const managedData = useManagedData(formRecord.form.elements);
 
-  const language = translationLanguagePriority;
   const currentForm = getRenderedForm(formRecord, language);
   const brand = formRecord.form.brand ?? null;
   const hasCustomBrand = brand?.logoEn && brand?.logoFr;
@@ -62,8 +73,12 @@ export const PreviewScreen = () => {
 
   return (
     <div className="max-w-4xl">
-      <PreviewNavigation />
-      <div className="h-12"></div>
+      {!submission && (
+        <>
+          <PreviewNavigation />
+          <div className="h-12"></div>
+        </>
+      )}
       <div
         className="border-blue-focus mb-8 border-3 border-dashed bg-white p-4"
         {...getLocalizationAttribute()}
@@ -109,6 +124,34 @@ export const PreviewScreen = () => {
 
         {!managedData.ready ? (
           <p className="gc-formview">{t("managedList.loading", { ns: "form-builder" })}</p>
+        ) : submission ? (
+          <div className="gc-formview">
+            <GcdsH1 className="mt-4">
+              {formRecord.form[localizeField(LocalizedFormProperties.TITLE, language)] ||
+                t("gcFormsTest", { ns: "form-builder" })}
+            </GcdsH1>
+            <GCFormsProvider formRecord={formRecord}>
+              <ReadOnly>
+                <Form
+                  key={`${FORM_ID}:${changeKey}:submission`}
+                  formRecord={formRecord}
+                  isPreview={true}
+                  language={language}
+                  t={t}
+                  initialValues={mergeFormValuesWithInitialValues(
+                    formRecord,
+                    language,
+                    shown as Responses
+                  )}
+                  renderSubmit={() => <></>}
+                  onSuccess={() => undefined}
+                  currentGroup={null}
+                >
+                  {currentForm}
+                </Form>
+              </ReadOnly>
+            </GCFormsProvider>
+          </div>
         ) : sent ? (
           <div className="gc-formview">
             <GcdsH1 tabIndex={-1}>{t("title", { ns: "confirmation", lng: language })}</GcdsH1>
