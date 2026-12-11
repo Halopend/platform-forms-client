@@ -133,6 +133,10 @@ export const ElementDialog = ({
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      // Enter in a field of a description panel (such as a data set's display choice) belongs to
+      // that field; it must not add the element half-configured.
+      const target = e.target as HTMLElement | null;
+      if (target?.closest?.("input, select, textarea")) return;
       if (e.key === "Enter") {
         e.stopPropagation();
         handleAdd();

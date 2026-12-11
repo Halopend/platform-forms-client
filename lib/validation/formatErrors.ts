@@ -5,6 +5,7 @@ import {
   getAddressFieldLabel,
   isAddressValidationError,
 } from "@clientComponents/forms/AddressComplete/utils";
+import { withManagedDisplay } from "@lib/managedData/presentation";
 
 type Translate = (key: string, options?: Record<string, unknown>) => string;
 
@@ -22,7 +23,8 @@ export const getRequiredErrorMessage = (
   if (element.properties.validation?.all === true) {
     key = "check-all";
   } else {
-    switch (element.type) {
+    // An automatic managed data question is worded as the type it is drawn as.
+    switch (withManagedDisplay(element).type) {
       case FormElementTypes.checkbox:
         key = "checkbox";
         break;

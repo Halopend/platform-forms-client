@@ -29,7 +29,7 @@ import {
   Response,
 } from "@lib/types";
 import { getLocalizedProperty, LocalizedElementProperties, type Language } from "@lib/utils";
-import { getManagedChoices, toManagedDataRefs } from "@lib/managedData";
+import { getManagedChoices, toManagedDataRefs, withManagedDisplay } from "@lib/managedData";
 import { AddressComplete } from "@clientComponents/forms/AddressComplete/AddressComplete";
 import { DateFormat } from "@clientComponents/forms/FormattedDate/types";
 import { isNumberInput } from "@gcforms/core";
@@ -51,7 +51,10 @@ function getLocaleChoices(choices: Array<PropertyChoices> | undefined, lang: Lan
 }
 
 // This function renders the form elements with passed in properties.
-function _buildForm(element: FormElement, lang: Language): ReactElement {
+function _buildForm(formElement: FormElement, lang: Language): ReactElement {
+  // A question fed by managed data with an automatic display takes the type its current number
+  // of options calls for.
+  const element = withManagedDisplay(formElement);
   const id = element.subId ?? element.id;
 
   let choices =
