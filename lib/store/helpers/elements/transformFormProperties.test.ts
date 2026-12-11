@@ -216,4 +216,35 @@ describe("transformFormProperties", () => {
     expect(subElement.type).toBe("numberInput");
     expect(subElement.uuid).toBeDefined();
   });
+
+  it("drops an empty choices list beside managed data, keeping ordinary choices", () => {
+    const question = (id: number, properties: Record<string, unknown>) => ({
+      id,
+      type: "radio",
+      properties: { titleEn: "q", titleFr: "q", validation: { required: false }, ...properties },
+    });
+    const form = {
+      titleEn: "test",
+      titleFr: "test",
+      layout: [1, 2, 3],
+      elements: [
+        question(1, { choices: [], managedChoices: "dataverse:dacSectors" }),
+        question(2, { choices: [{ en: "a", fr: "a" }] }),
+        {
+          id: 3,
+          type: "dynamicRow",
+          properties: {
+            titleEn: "row",
+            titleFr: "row",
+            subElements: [question(301, { choices: [], managedChoices: "dataverse:dacSectors" })],
+          },
+        },
+      ],
+      groups: { start: { name: "Start", elements: ["1", "2", "3"], nextAction: "end" } },
+    } as unknown as FormProperties;
+    const [managed, ordinary, row] = transformFormProperties(form).elements;
+    expect(managed.properties).not.toHaveProperty("choices");
+    expect(ordinary.properties.choices).toEqual([{ en: "a", fr: "a" }]);
+    expect(row.properties.subElements?.[0].properties).not.toHaveProperty("choices");
+  });
 });
