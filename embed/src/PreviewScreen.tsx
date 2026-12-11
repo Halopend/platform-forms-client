@@ -9,7 +9,7 @@ import { PreviewFormWrapper } from "@formBuilder/[id]/preview/PreviewFormWrapper
 import { getRenderedForm, mergeFormValuesWithInitialValues } from "@lib/formBuilder";
 import { FormProperties, PublicFormRecord, Responses } from "@lib/types";
 import { Form } from "@clientComponents/forms/Form/Form";
-import { answersIn, visitedPages } from "./submission";
+import { answersIn, visitedPages, withStoredOptions } from "./submission";
 import { ReadOnly } from "./ReadOnly";
 import { RichText } from "@clientComponents/forms";
 import { GcdsH1 } from "@serverComponents/globals/GcdsH1";
@@ -49,20 +49,23 @@ export const PreviewScreen = ({ submission }: { submission?: Record<string, unkn
 
   const schema = safeJSONParse<FormProperties>(getSchema()) || defaultForm;
   const language = translationLanguagePriority;
-  // Choice answers in the viewer's language (once managed lists are loaded, see below), and only
-  // the pages they led through.
-  const shown = submission ? answersIn(schema, submission, language) : undefined;
+
+  // Lists from asynchronous sources (Dataverse) are loaded before the form is drawn.
+  const managedData = useManagedData(schema.elements);
+
+  // A submission: lists that could not load show the stored answer instead; choice answers in
+  // the viewer's language; only the pages the answers led through.
+  const failed = new Set(managedData.failures.map(({ ref }) => ref));
+  const base = submission ? withStoredOptions(schema, submission, failed) : schema;
+  const shown = submission ? answersIn(base, submission, language) : undefined;
   const formRecord: PublicFormRecord = {
     id: FORM_ID,
-    form: shown ? visitedPages(schema, shown) : schema,
+    form: shown ? visitedPages(base, shown) : base,
     isPublished: false,
     securityAttribute: getSecurityAttribute(),
   };
 
   setCurrentForm(formRecord.form);
-
-  // Lists from asynchronous sources (Dataverse) are loaded before the form is drawn.
-  const managedData = useManagedData(formRecord.form.elements);
 
   const currentForm = getRenderedForm(formRecord, language);
   const brand = formRecord.form.brand ?? null;
@@ -109,7 +112,14 @@ export const PreviewScreen = ({ submission }: { submission?: Record<string, unkn
           )}
         </div>
 
-        {managedData.failures.length > 0 && (
+        {submission && managedData.failures.length > 0 && (
+          <p role="status" className="gc-formview my-4 border-l-4 border-slate-500 bg-slate-50 p-3 text-sm">
+            {language === "fr"
+              ? "Certaines listes n’ont pu être chargées : seules les réponses choisies y sont affichées."
+              : "Some lists could not be loaded: only the chosen answers are shown for them."}
+          </p>
+        )}
+        {!submission && managedData.failures.length > 0 && (
           <div role="alert" className="my-4 border-l-4 border-red-700 bg-red-50 p-3 text-sm">
             <strong>{t("managedList.unavailable", { ns: "form-builder" })}</strong>
             <ul className="list-disc pl-6">

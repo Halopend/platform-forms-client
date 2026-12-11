@@ -101,3 +101,53 @@ export const answersIn = (form: FormProperties, answers: Values, language: "en" 
   }
   return out;
 };
+
+/** The labels stored for one question, wherever its answers sit. */
+const storedLabels = (answer: unknown): string[] =>
+  (Array.isArray(answer) ? answer : [answer]).filter(
+    (label): label is string => typeof label === "string" && label !== ""
+  );
+
+/** One question, with plain choices in place of lists that failed to load. */
+const withStoredChoices = (element: Element, labels: string[], failed: ReadonlySet<string>): Element => {
+  const refs = toManagedDataRefs(element.properties?.managedChoices);
+  if (!refs.some((ref) => failed.has(ref))) return element;
+  // Lists that did load keep their options; any stored answer none of them has is added.
+  const loaded = refs
+    .filter((ref) => !failed.has(ref))
+    .flatMap((ref) => getManagedDataItems(ref) ?? [])
+    .map((item) => ({ en: item.en, fr: item.fr || item.en }));
+  const known = (label: string) => loaded.some((choice) => choice.en === label || choice.fr === label);
+  const stored = [...new Set(labels)].filter((label) => !known(label)).map((label) => ({ en: label, fr: label }));
+  const properties: Record<string, unknown> = { ...element.properties, choices: [...loaded, ...stored] };
+  delete properties.managedChoices;
+  delete properties.managedDisplay;
+  return { ...element, properties };
+};
+
+/**
+ * A question whose list could not be loaded (no source, an error, no read access) still shows
+ * its answer: the stored answers join the options of any list that did load, so they are drawn
+ * selected. Questions inside repeating sets too.
+ */
+export const withStoredOptions = (
+  form: FormProperties,
+  answers: Values,
+  failed: ReadonlySet<string>
+): FormProperties => {
+  if (failed.size === 0) return form;
+  const elements = ((form.elements ?? []) as unknown as Element[]).map((element) => {
+    const answer = answers[String(element.id)];
+    if (element.type === "dynamicRow") {
+      const subElements = (element.properties?.subElements as Element[] | undefined) ?? [];
+      const rows = (Array.isArray(answer) ? answer : []).filter(isObject);
+      const updated = subElements.map((sub, index) =>
+        withStoredChoices(sub, rows.flatMap((row) => storedLabels(row[String(index)])), failed)
+      );
+      if (updated.every((sub, index) => sub === subElements[index])) return element;
+      return { ...element, properties: { ...element.properties, subElements: updated } };
+    }
+    return withStoredChoices(element, storedLabels(answer), failed);
+  });
+  return { ...form, elements: elements as unknown as FormProperties["elements"] };
+};
