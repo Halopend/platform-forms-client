@@ -39,6 +39,8 @@ export const DynamicRowDialog = () => {
   const [isOpen, setIsOpen] = useState(false);
 
   const [error, setError] = useState<boolean | null>(null);
+  // Advanced starts open for a set already mapped, then stays as the maker leaves it.
+  const [advancedOpen, setAdvancedOpen] = useState(false);
 
   const { updateField, setChangeKey } = useTemplateStore((s) => ({
     elements: s.form.elements,
@@ -58,6 +60,7 @@ export const DynamicRowDialog = () => {
   const handleOpenDialog = useCallback((detail: DynamicRowDialogEventDetails) => {
     if (detail) {
       setItem(detail.item);
+      setAdvancedOpen(!!detail.item?.properties?.repeatingSetMapping);
       setIsOpen(true);
     }
   }, []);
@@ -227,7 +230,11 @@ export const DynamicRowDialog = () => {
 
             {/* Advanced: the table the rows map to, offered by the host (lib/repeatingSetMapping). */}
             {(targets.length > 0 || item.properties.repeatingSetMapping) && (
-              <details data-testid="dynamic-row-advanced" open={!!item.properties.repeatingSetMapping}>
+              <details
+                data-testid="dynamic-row-advanced"
+                open={advancedOpen}
+                onToggle={(e) => setAdvancedOpen(e.currentTarget.open)}
+              >
                 <summary className="mb-4 cursor-pointer font-bold">
                   {t("dynamicRow.dialog.advanced.title")}
                 </summary>
