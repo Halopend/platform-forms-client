@@ -26,9 +26,10 @@ export const ManagedDataDetails = ({ item }: { item: FormElement }) => {
   const refs = toManagedDataRefs(item.properties.managedChoices);
   const [names, setNames] = useState<Record<string, string>>({});
   const { ready } = useManagedData([item]);
-  const { updateField, propertyPath } = useTemplateStore((s) => ({
+  const { updateField, propertyPath, setChangeKey } = useTemplateStore((s) => ({
     updateField: s.updateField,
     propertyPath: s.propertyPath,
+    setChangeKey: s.setChangeKey,
   }));
   const count = ready ? managedDataOptionCount(item) : undefined;
 
@@ -52,6 +53,8 @@ export const ManagedDataDetails = ({ item }: { item: FormElement }) => {
     if (next.type !== item.type) {
       updateField(propertiesPath.replace(/\.properties$/, ".type"), next.type);
     }
+    // Panels only redraw (and receive the updated question) on a change key, as other edits do.
+    setChangeKey(String(new Date().getTime()));
   };
 
   useEffect(() => {
