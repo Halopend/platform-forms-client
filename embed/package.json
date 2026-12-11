@@ -1,6 +1,6 @@
 {
   "name": "@gcforms/embed",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "The GC Forms form builder and form filler bundled as a self-contained module that any web page can mount.",
   "license": "MIT",
