@@ -145,7 +145,11 @@ export interface ElementProperties {
       key: string;
       titleEn: string;
       titleFr: string;
-      kind: "text" | "number" | "amount";
+      kind: "text" | "number" | "amount" | "choice";
+      /** Choice columns: suggestions from this reference data point; what is typed is kept. */
+      source?: string;
+      /** Choice columns: suggestions of their own. */
+      options?: { value: string; en: string; fr: string }[];
       currency?: string;
       decimals?: number;
       required?: boolean;

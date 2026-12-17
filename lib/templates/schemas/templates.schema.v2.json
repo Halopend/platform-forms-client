@@ -1008,7 +1008,22 @@
                               "key": { "type": "string", "pattern": "^(?!content$)[A-Za-z][A-Za-z0-9_]*$" },
                               "titleEn": { "type": "string" },
                               "titleFr": { "type": "string" },
-                              "kind": { "enum": ["text", "number", "amount"] },
+                              "kind": { "enum": ["text", "number", "amount", "choice"] },
+                              "source": { "type": "string", "maxLength": 200 },
+                              "options": {
+                                "type": "array",
+                                "maxItems": 500,
+                                "items": {
+                                  "type": "object",
+                                  "additionalProperties": false,
+                                  "required": ["value", "en", "fr"],
+                                  "properties": {
+                                    "value": { "type": "string", "minLength": 1 },
+                                    "en": { "type": "string" },
+                                    "fr": { "type": "string" }
+                                  }
+                                }
+                              },
                               "currency": { "type": "string", "pattern": "^[A-Z]{3}$" },
                               "decimals": { "type": "integer", "minimum": 0, "maximum": 6 },
                               "required": { "type": "boolean" },
