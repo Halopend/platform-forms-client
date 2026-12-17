@@ -1146,7 +1146,7 @@
                 {
                   "type": "object",
                   "propertyNames": {
-                    "pattern": "^(?:titleEn|titleFr|descriptionEn|descriptionFr|conditionalRules|validation|maxNumberOfRows|repeatingSetMapping|dynamicRow|subElements)$"
+                    "pattern": "^(?:questionId|tags|titleEn|titleFr|descriptionEn|descriptionFr|conditionalRules|validation|maxNumberOfRows|repeatingSetMapping|dynamicRow|subElements)$"
                   },
                   "properties": {
                     "validation": { "$ref": "#/definitions/validationSimple" },

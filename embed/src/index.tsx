@@ -32,6 +32,12 @@ export interface MountOptions {
   template: Json | undefined;
   onTemplateChange: (templateJson: string) => void;
   onSubmit: (answers: Json) => void;
+  /**
+   * Called when the maker presses Save draft, with the template to keep: the host saves its
+   * record and resolves to nothing, or to a message saying why it could not. Without it, Save
+   * draft only marks the edits as kept (they are written through onTemplateChange as made).
+   */
+  onSave?: (templateJson: string) => Promise<string | undefined>;
   onClose?: () => void;
   /** Submission mode: the answers to show in the form, read-only. */
   answers?: Json;
@@ -89,7 +95,7 @@ export function mount(options: MountOptions): Mounted {
   // over what it is given. The bound column is the only source of truth here.
   clearStoredForm();
 
-  setHostCallbacks({ onSubmit });
+  setHostCallbacks({ onSubmit, onSave: options.onSave });
   // Lists are read as the current user and may have changed since the last mount.
   const sources = options.managedDataSources ?? [];
   clearManagedDataCache();

@@ -4,7 +4,7 @@
 import type { FormProperties, FormRecord } from "@lib/types";
 import { validateTemplate } from "@lib/utils/form-builder/validate";
 import { i18n } from "./i18n-client";
-import { FORM_ID } from "../host";
+import { FORM_ID, getHostCallbacks, takeSaveRequest } from "../host";
 
 import address from "@public/static/templates/address.json";
 import attestation from "@public/static/templates/attestation.json";
@@ -45,8 +45,15 @@ export const createOrUpdateTemplate = async ({
   name: recordName,
 }: CreateOrUpdateTemplateType): Promise<{ formRecord: FormRecord | null; error?: string }> => {
   const validationResult = validateTemplate(formConfig);
+  const pressed = takeSaveRequest();
   if (!validationResult.valid) {
     return { formRecord: null, error: "validationError" };
+  }
+  // Save draft pressed: the host saves its record, and says so when it cannot.
+  const onSave = getHostCallbacks().onSave;
+  if (pressed && onSave) {
+    const problem = await onSave(JSON.stringify(formConfig));
+    if (problem !== undefined) return { formRecord: null, error: "hostSaveFailed" };
   }
   return { formRecord: toRecord(formConfig, recordName) };
 };

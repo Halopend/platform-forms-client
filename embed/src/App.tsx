@@ -29,10 +29,11 @@ import { SkipLinkReusable } from "@clientComponents/globals/SkipLinkReusable";
 import { LogicSectionArrowIcon } from "@serverComponents/icons/LogicSectionArrowIcon";
 import { LogicOptionArrowIcon } from "@serverComponents/icons/LogicOptionArrowIcon";
 import { NavEditIcon, NavPreviewIcon } from "@serverComponents/icons";
+import { LangSwitcher } from "@formBuilder/components/shared/LangSwitcher";
 
 import { useTranslation } from "./shims/i18n-client";
 import { navigate, usePathname } from "./shims/next-navigation";
-import { FORM_ID } from "./host";
+import { FORM_ID, requestSave } from "./host";
 
 export type Mode = "builder" | "player" | "submission";
 
@@ -162,6 +163,14 @@ const guardLinks = (event: React.MouseEvent<HTMLElement>) => {
   if (SCREENS.test(href.split("?")[0])) navigate(href);
 };
 
+// Upstream's Save draft button (SaveButton.tsx) sits in its status line, the one element marked
+// aria-live="polite" with a data-id. A press there is noted so that the save it starts also saves
+// the host's record; saves upstream makes on its own are not.
+const noteSavePress = (event: React.MouseEvent<HTMLElement>) => {
+  const target = event.target as HTMLElement;
+  if (target.closest?.('[aria-live="polite"][data-id] button')) requestSave();
+};
+
 const NavButton = ({
   active,
   onClick,
@@ -194,7 +203,7 @@ const Shell = ({ locale, onClose }: { locale: Language; onClose?: () => void }) 
         : "edit";
 
   return (
-    <div className="flex min-h-screen flex-col" onClick={guardLinks}>
+    <div className="flex min-h-screen flex-col" onClick={guardLinks} onClickCapture={noteSavePress}>
       <header className="flex items-center gap-4 border-b-1 border-slate-300 bg-white px-6 py-3">
         <strong className="text-lg">{t("gcForms")}</strong>
         <nav aria-label={t("navLabelFormBuilder")} className="flex gap-2">
@@ -211,6 +220,11 @@ const Shell = ({ locale, onClose }: { locale: Language; onClose?: () => void }) 
             <NavPreviewIcon /> {t("test")}
           </NavButton>
         </nav>
+        {(screen === "edit" || screen === "logic") && (
+          <div className="ml-4">
+            <LangSwitcher descriptionLangKey="editingIn" />
+          </div>
+        )}
         <span className="grow" />
         {onClose && (
           <button
@@ -268,7 +282,7 @@ export const App = ({
   onClose,
   registerFlush,
 }: AppProps) => (
-  <FormBuilderConfigProvider formBuilderConfig={formBuilderConfigDefault}>
+  <FormBuilderConfigProvider formBuilderConfig={{ ...formBuilderConfigDefault, langSwitcherInHeader: true }}>
     <TemplateStoreProvider id={FORM_ID} locale={locale} {...(template ? { form: template } : {})}>
       <SaveTemplateProvider>
         <RefStoreProvider>

@@ -3,6 +3,8 @@ import { createContext, useContext, useState } from "react";
 
 export type FormBuilderConfig = {
   apiKeyId?: string | false;
+  /** The host shows "Editing in" in its own header, so the editor screens leave it out. */
+  langSwitcherInHeader?: boolean;
 };
 
 export const formBuilderConfigDefault: FormBuilderConfig = {
@@ -47,5 +49,6 @@ export const useFormBuilderConfig = () => {
     apiKeyId: getConfig("apiKeyId"),
     hasApiKeyId: Boolean(getConfig("apiKeyId")),
     updateApiKeyId: (value: string | false) => updateConfig("apiKeyId", value),
+    langSwitcherInHeader: config.langSwitcherInHeader === true,
   };
 };

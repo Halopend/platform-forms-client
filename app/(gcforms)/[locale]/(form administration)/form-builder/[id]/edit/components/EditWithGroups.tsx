@@ -17,6 +17,7 @@ import { useGroupStore } from "@lib/groups/useGroupStore";
 import { Section } from "./Section";
 import { FormElement } from "@lib/types";
 import { LangSwitcher } from "@formBuilder/components/shared/LangSwitcher";
+import { useFormBuilderConfig } from "@lib/hooks/useFormBuilderConfig";
 import { SectionNameInput } from "@formBuilder/components/shared/SectionNameInput";
 import { PrivacyDescriptionBefore } from "./PrivacyDescriptionBefore";
 import { PrivacyDescriptionBody } from "./PrivacyDescriptionBody";
@@ -36,6 +37,7 @@ export const EditWithGroups = ({
   hasDraft: boolean;
 }) => {
   const { t } = useTranslation("form-builder");
+  const { langSwitcherInHeader } = useFormBuilderConfig();
   const {
     title,
     localizeField,
@@ -154,7 +156,7 @@ export const EditWithGroups = ({
       <SkipLinkReusable anchor="#rightPanelTitle">{t("skipLink.pagesSetup")}</SkipLinkReusable>
       <div className="flex max-w-[800px] justify-between">
         <SectionNameInput value={groupName} groupId={groupId} updateGroupName={updateGroupName} />
-        <LangSwitcher descriptionLangKey="editingIn" />
+        {!langSwitcherInHeader && <LangSwitcher descriptionLangKey="editingIn" />}
       </div>
       {/* Form Intro + Title Panel */}
       {groupId === "start" && (

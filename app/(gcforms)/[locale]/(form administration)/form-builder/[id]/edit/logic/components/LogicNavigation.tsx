@@ -1,6 +1,7 @@
 "use client";
 import React, { useState } from "react";
 import { LangSwitcher } from "@formBuilder/components/shared/LangSwitcher";
+import { useFormBuilderConfig } from "@lib/hooks/useFormBuilderConfig";
 import { toast } from "@formBuilder/components/shared/Toast";
 import { Tooltip } from "@formBuilder/components/shared/Tooltip";
 import { useGroupStore } from "@lib/groups/useGroupStore";
@@ -15,6 +16,7 @@ import { useTemplateContext } from "@lib/hooks/form-builder/useTemplateContext";
 
 export const LogicNavigation = () => {
   const { t } = useTranslation("form-builder");
+  const { langSwitcherInHeader } = useFormBuilderConfig();
   const { getGroups, replaceGroups } = useGroupStore((s) => {
     return {
       getGroups: s.getGroups,
@@ -58,7 +60,7 @@ export const LogicNavigation = () => {
   return (
     <>
       <div className="flex gap-4">
-        <LangSwitcher descriptionLangKey="editingIn" />
+        {!langSwitcherInHeader && <LangSwitcher descriptionLangKey="editingIn" />}
         <div className="flex items-center text-sm">
           <label className="ml-4 flex font-bold">
             {t("logic.resetRules")}

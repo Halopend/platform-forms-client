@@ -311,6 +311,8 @@ export interface MountOptions {
   template: Json | undefined;
   onTemplateChange: (templateJson: string) => void;
   onSubmit: (answers: Json) => void;
+  /** Save draft pressed: the host saves its record; resolves to nothing, or to why it could not. */
+  onSave?: (templateJson: string) => Promise<string | undefined>;
   onClose?: () => void;
   /** Submission mode: the answers to show in the form, read-only. */
   answers?: Json;
