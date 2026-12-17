@@ -16,6 +16,7 @@ import {
 } from "@lib/managedData";
 import type { ManagedDataSource } from "@lib/managedData";
 import { setRepeatingSetTargets } from "@lib/repeatingSetMapping";
+import { setFormCurrency } from "@gcforms/finance";
 import type { RepeatingSetTarget } from "@lib/repeatingSetMapping";
 
 export { resolveManagedData } from "@lib/managedData";
@@ -49,6 +50,8 @@ export interface MountOptions {
   managedDataSources?: ManagedDataSource[];
   /** Tables a repeating set may map its rows to, offered under its Advanced settings. */
   repeatingSetTargets?: RepeatingSetTarget[];
+  /** The record's currency (ISO 4217, "CAD"): a form's amounts are in it. CAD when not given. */
+  currency?: string;
 }
 
 export interface Mounted {
@@ -101,6 +104,12 @@ export function mount(options: MountOptions): Mounted {
   clearManagedDataCache();
   sources.forEach(registerManagedDataSource);
   setRepeatingSetTargets(options.repeatingSetTargets);
+  // A record works in one currency: amounts that name none are in it.
+  try {
+    setFormCurrency(options.currency ?? "CAD");
+  } catch {
+    setFormCurrency("CAD");
+  }
   void i18n.changeLanguage(locale);
   navigate(`/${locale}/form-builder/${FORM_ID}/${mode === "player" ? "preview" : "edit"}`);
 

@@ -319,6 +319,8 @@ export interface MountOptions {
   managedDataSources?: ManagedDataSource[];
   /** Tables a repeating set may map its rows to, offered under its Advanced settings. */
   repeatingSetTargets?: RepeatingSetTarget[];
+  /** The record's currency (ISO 4217, "CAD"): a form's amounts are in it. CAD when not given. */
+  currency?: string;
 }
 export interface Mounted {
   flush: () => void;
