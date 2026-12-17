@@ -58,6 +58,7 @@ export const FormElementTypes = {
   numberInput: "numberInput",
   customJson: "customJson",
   starRating: "starRating",
+  financialTable: "financialTable",
 } as const;
 export type FormElementTypes = (typeof FormElementTypes)[keyof typeof FormElementTypes];
 
@@ -143,6 +144,21 @@ export interface ElementProperties {
   dynamicRow?: dynamicRowType;
   sortOrder?: SortValue;
   strictValue?: boolean;
+  /** For a financial table: its columns and limits (see @gcforms/finance). */
+  financialTable?: {
+    columns: {
+      key: string;
+      titleEn: string;
+      titleFr: string;
+      kind: "text" | "number" | "amount";
+      currency?: string;
+      decimals?: number;
+      required?: boolean;
+      allowNegative?: boolean;
+      total?: boolean;
+    }[];
+    maxRows?: number;
+  };
 }
 
 // defines the fields in the object that controls form branding

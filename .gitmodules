@@ -1,0 +1,3 @@
+[submodule "packages/finance"]
+	path = packages/finance
+	url = https://github.com/Halopend/gcforms-finance.git

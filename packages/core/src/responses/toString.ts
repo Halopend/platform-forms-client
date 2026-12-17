@@ -6,6 +6,7 @@ import {
   type DateObject,
 } from "@gcforms/types";
 import type { ResponseFilenameMapping } from "./types";
+import { tableToText, type TableConfig } from "@gcforms/finance";
 
 const addressLabels = {
   streetAddress: ["Street address", "Adresse municipale"],
@@ -104,6 +105,10 @@ export const getAnswerAsString = (
 
   if (question?.type === FormElementTypes.starRating) {
     return answer ? JSON.stringify(answer) : "";
+  }
+
+  if (question?.type === FormElementTypes.financialTable) {
+    return tableToText(answer, question.properties.financialTable as TableConfig);
   }
 
   return answer as string;

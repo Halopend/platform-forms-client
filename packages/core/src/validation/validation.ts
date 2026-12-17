@@ -15,6 +15,7 @@ import { isSafeRegex } from "./regex";
 import { isNumberInput } from "../utils/isNumberInput";
 import { isValidAddress } from "./isValidAddress";
 import type { AddressValidationError } from "./isValidAddress";
+import { validateTable, type TableConfig } from "@gcforms/finance";
 
 // Minimal translation function type to avoid i18next dependency
 export type TranslateFn = (key: string, options?: Record<string, unknown>) => string;
@@ -240,6 +241,11 @@ export const isFieldResponseValid = (
     }
     case FormElementTypes.richText:
       break;
+    case FormElementTypes.financialTable: {
+      const error = validateTable(value, formElement.properties.financialTable as TableConfig, validator?.required);
+      if (!error) return null;
+      return t(error.code === "required" ? "input-validation.required" : "input-validation.number");
+    }
     default:
       throw `Validation for component ${componentType} is not handled`;
   }

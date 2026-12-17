@@ -108,6 +108,7 @@ const allowedPropertiesByType: Record<StrictElementType, readonly string[]> = {
     "dynamicRow",
     "subElements",
   ],
+  [FormElementTypes.financialTable]: [...commonProperties, "financialTable"],
   [FormElementTypes.richText]: ["descriptionEn", "descriptionFr", "conditionalRules"],
   [FormElementTypes.attestation]: [...commonProperties],
   [FormElementTypes.addressComplete]: [...commonProperties, "addressComponents"],
