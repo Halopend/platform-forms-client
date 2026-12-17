@@ -31,6 +31,7 @@
       "@public/*": ["./public/*"],
       "@gcforms/hcaptcha/client": ["./packages/hcaptcha/src/client/index.ts"],
       "@gcforms/hcaptcha/server": ["./packages/hcaptcha/src/server/index.ts"],
+      "@gcforms/finance/react": ["./packages/finance/src/react/index.ts"],
       "@gcforms/*": ["./packages/*/src"],
       "@toast/*": ["./node_modules/react-toastify/dist/*"],
       "app/*": ["./app/*"],

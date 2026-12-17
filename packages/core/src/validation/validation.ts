@@ -14,6 +14,7 @@ import { isFileExtensionValid, isIndividualFileSizeValid, MAX_FILE_SIZE } from "
 import { isSafeRegex } from "./regex";
 import { isNumberInput } from "../utils/isNumberInput";
 import { isValidAddress } from "./isValidAddress";
+import { validateTable, type TableConfig } from "@gcforms/finance";
 import type { FieldValidationResult, ValidationErrors } from "./validationErrorTypes";
 
 // Number.MAX_SAFE_INTEGER (9,007,199,254,740,991) has 16 digits — the largest integer JS
@@ -235,6 +236,8 @@ export const isFieldResponseValid = (
     }
     case FormElementTypes.richText:
       break;
+    case FormElementTypes.financialTable:
+      return validateTable(value, formElement.properties.financialTable as TableConfig, validator?.required);
     default:
       throw `Validation for component ${componentType} is not handled`;
   }

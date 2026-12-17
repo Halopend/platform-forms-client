@@ -962,6 +962,58 @@
           "properties": {
             "id": { "type": "integer", "minimum": 1 },
             "uuid": { "type": "string", "format": "uuid" },
+            "type": { "const": "financialTable" },
+            "properties": {
+              "allOf": [
+                { "$ref": "#/definitions/elementCommonProperties" },
+                {
+                  "type": "object",
+                  "propertyNames": {
+                    "pattern": "^(?:questionId|tags|titleEn|titleFr|descriptionEn|descriptionFr|conditionalRules|validation|financialTable)$"
+                  },
+                  "properties": {
+                    "validation": { "$ref": "#/definitions/validationSimple" },
+                    "financialTable": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": ["columns"],
+                      "properties": {
+                        "maxRows": { "type": "integer", "minimum": 1, "maximum": 50 },
+                        "columns": {
+                          "type": "array",
+                          "minItems": 1,
+                          "items": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": ["key", "titleEn", "titleFr", "kind"],
+                            "properties": {
+                              "key": { "type": "string", "pattern": "^(?!content$)[A-Za-z][A-Za-z0-9_]*$" },
+                              "titleEn": { "type": "string" },
+                              "titleFr": { "type": "string" },
+                              "kind": { "enum": ["text", "number", "amount"] },
+                              "currency": { "type": "string", "pattern": "^[A-Z]{3}$" },
+                              "decimals": { "type": "integer", "minimum": 0, "maximum": 6 },
+                              "required": { "type": "boolean" },
+                              "allowNegative": { "type": "boolean" },
+                              "total": { "type": "boolean" }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "required": ["validation", "financialTable"]
+                }
+              ]
+            }
+          },
+          "required": ["id", "type", "properties"]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": { "type": "integer", "minimum": 1 },
+            "uuid": { "type": "string", "format": "uuid" },
             "type": { "const": "dropdown" },
             "properties": {
               "allOf": [

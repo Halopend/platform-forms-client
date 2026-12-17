@@ -238,6 +238,10 @@ describe("Clean element properties", () => {
       "questionId", "tags", "titleEn", "titleFr", "descriptionEn", "descriptionFr",
       "conditionalRules", "validation", "numberOfStars",
     ],
+    [FormElementTypes.financialTable]: [
+      "questionId", "tags", "titleEn", "titleFr", "descriptionEn", "descriptionFr",
+      "conditionalRules", "validation", "financialTable",
+    ],
   };
 
   it.each(Object.values(FormElementTypes))(
@@ -250,7 +254,7 @@ describe("Clean element properties", () => {
           "sortOrder", "managedChoices", "strictValue", "fileType", "maxNumberOfRows",
           "dynamicRow", "subElements", "autoComplete", "allowNegativeNumbers", "stepCount",
           "currencyCode", "useThousandsSeparator", "addressComponents", "dateFormat",
-          "numberOfStars", "unsupportedProperty",
+          "numberOfStars", "financialTable", "unsupportedProperty",
         ].map((property) => [property, true])
       );
       const element = { id: 1, type, properties } as unknown as FormElement;

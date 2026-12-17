@@ -1,6 +1,8 @@
 packages:
   - "packages/*"
   - "utils/*"
+  # A submodule resolved through tsconfig paths, not installed.
+  - "!packages/finance"
 
 blockExoticSubdeps: true
 

@@ -33,6 +33,10 @@ import { managedData } from "@lib/managedData";
 import { AddressComplete } from "@clientComponents/forms/AddressComplete/AddressComplete";
 import { DateFormat } from "@clientComponents/forms/FormattedDate/types";
 import { isNumberInput } from "@gcforms/core";
+import { initialTableValue, type TableConfig } from "@gcforms/finance";
+import { FinancialTable } from "@gcforms/finance/react";
+import { themes } from "@clientComponents/globals/Buttons/themes";
+import { cn } from "@lib/utils";
 
 // This function is used for select/radio/checkbox i18n change of form labels
 function getLocaleChoices(choices: Array<PropertyChoices> | undefined, lang: Language) {
@@ -102,7 +106,7 @@ function _buildForm(element: FormElement, lang: Language): ReactElement {
       className={isRequired ? "required" : ""}
       required={isRequired}
       validation={element.properties.validation}
-      group={["radio", "checkbox", "starRating"].indexOf(element.type) !== -1}
+      group={["radio", "checkbox", "starRating", "financialTable"].indexOf(element.type) !== -1}
       // See #7944
       includeRequiredInAccessibleName={
         element.type !== FormElementTypes.radio && element.type !== FormElementTypes.starRating
@@ -325,6 +329,24 @@ function _buildForm(element: FormElement, lang: Language): ReactElement {
           />
         </div>
       );
+    case FormElementTypes.financialTable:
+      return (
+        <FormGroup name={`${id}`}>
+          {labelComponent}
+          {description && <Description id={`${id}`}>{description}</Description>}
+          <FinancialTable
+            name={`${id}`}
+            config={element.properties.financialTable as TableConfig}
+            language={lang}
+            title={labelText}
+            ariaDescribedBy={description ? `desc-${id}` : undefined}
+            buttonClassNames={{
+              add: cn(themes.base, themes.secondary),
+              remove: cn(themes.base, themes.destructive),
+            }}
+          />
+        </FormGroup>
+      );
     case FormElementTypes.dynamicRow: {
       let rowTitle: string | undefined = undefined;
       let addButtonText: string | undefined = undefined;
@@ -463,6 +485,8 @@ const _getElementInitialValue = (element: FormElement, language: Language): Resp
       return "";
     case FormElementTypes.checkbox:
       return [];
+    case FormElementTypes.financialTable:
+      return initialTableValue(element.properties.financialTable as TableConfig);
     case FormElementTypes.fileInput:
       return { name: null, size: null, content: null };
     case FormElementTypes.dynamicRow: {

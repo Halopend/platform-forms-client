@@ -4,6 +4,7 @@ import { isValidEmail } from "../validation/isValidEmail";
 import { isFileExtensionValid } from "../validation/file";
 import { Response } from "@gcforms/types";
 import type { ValidationError } from "./validationErrorTypes";
+import { matchesTable, type TableConfig } from "@gcforms/finance";
 
 export type SubElementTypeMismatch = {
   rowIndex: number;
@@ -154,6 +155,8 @@ export const valueMatches = (
 
       return true;
     }
+    case FormElementTypes.financialTable:
+      return matchesTable(value, formElement.properties.financialTable as TableConfig);
     default:
       if (typeof value === "string") {
         return true;

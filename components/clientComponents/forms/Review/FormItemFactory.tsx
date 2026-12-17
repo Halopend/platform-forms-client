@@ -10,6 +10,7 @@ import { DynamicRow } from "./FormElements/DyanmicRow/DynamicRow";
 import { RichText } from "./FormElements/RichText";
 import { NumberInput } from "./FormElements/NumberInput";
 import { StarRating } from "./FormElements/StarRating";
+import { tableToText, type TableConfig } from "@gcforms/finance";
 
 export const FormItemFactory = ({
   formItem,
@@ -56,6 +57,12 @@ export const FormItemFactory = ({
 
     case FormElementTypes.numberInput:
       return <NumberInput lang={language} formItem={formItem} />;
+
+    case FormElementTypes.financialTable: {
+      const config = formItem.element?.properties.financialTable as TableConfig | undefined;
+      const text = config ? tableToText(formItem.values, config, language) : "";
+      return <BaseElement formItem={{ ...formItem, values: text }} />;
+    }
 
     // Single value base Form elements e.g. input, textarea, radio, select, combobox, departments...
     default:
