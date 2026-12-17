@@ -29,14 +29,32 @@ import {
   Response,
 } from "@lib/types";
 import { getLocalizedProperty, LocalizedElementProperties, type Language } from "@lib/utils";
-import { getManagedChoices, toManagedDataRefs, withManagedDisplay } from "@lib/managedData";
+import { getManagedChoices, getManagedDataItems, toManagedDataRefs, withManagedDisplay } from "@lib/managedData";
+import { useManagedData } from "@lib/managedData/useManagedData";
 import { AddressComplete } from "@clientComponents/forms/AddressComplete/AddressComplete";
 import { DateFormat } from "@clientComponents/forms/FormattedDate/types";
 import { isNumberInput } from "@gcforms/core";
 import { initialTableValue, type TableConfig } from "@gcforms/finance";
-import { FinancialTable } from "@gcforms/finance/react";
+import { FinancialTable, type FinancialTableProps } from "@gcforms/finance/react";
 import { themes } from "@clientComponents/globals/Buttons/themes";
 import { cn } from "@lib/utils";
+
+// A financial table whose choice columns suggest the options of reference data points: loads
+// them as any question's managed choices are, and gives the table their values and labels.
+const FinancialTableWithChoices = (props: Omit<FinancialTableProps, "choices">) => {
+  const sources = (props.config?.columns ?? []).flatMap((column) =>
+    column.kind === "choice" && column.source ? [column.source] : []
+  );
+  useManagedData(sources.map((source) => ({ properties: { managedChoices: source } })));
+  return (
+    <FinancialTable
+      {...props}
+      choices={(source) =>
+        getManagedDataItems(source)?.map((item) => ({ value: item.value ?? item.en, en: item.en, fr: item.fr }))
+      }
+    />
+  );
+};
 
 // This function is used for select/radio/checkbox i18n change of form labels
 function getLocaleChoices(choices: Array<PropertyChoices> | undefined, lang: Language) {
@@ -337,7 +355,7 @@ function _buildForm(formElement: FormElement, lang: Language): ReactElement {
         <FormGroup name={`${id}`}>
           {labelComponent}
           {description && <Description id={`${id}`}>{description}</Description>}
-          <FinancialTable
+          <FinancialTableWithChoices
             name={`${id}`}
             config={element.properties.financialTable as TableConfig}
             language={lang}
