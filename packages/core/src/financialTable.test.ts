@@ -37,7 +37,7 @@ describe("financial table", () => {
 
   it("turns the answer into text for downloads", () => {
     expect(getAnswerAsString(table(), [{ item: "Rent", amount: 1200 }])).toBe(
-      "Item: Rent; Amount: $1,200.00\nTotal: Amount $1,200.00"
+      "Item: Rent; Amount: $1,200.00\nTotal, Amount: $1,200.00"
     );
   });
 });

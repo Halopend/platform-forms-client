@@ -151,8 +151,21 @@ export interface ElementProperties {
       required?: boolean;
       allowNegative?: boolean;
       total?: boolean;
+      aggregate?: "sum" | "average" | "min" | "max" | "count";
+      /** Worked out for each row, not typed (see @gcforms/finance formula.ts). */
+      formula?: string;
     }[];
     maxRows?: number;
+    /** Lines under the table, worked out from column aggregates and other summaries. */
+    summaries?: {
+      key: string;
+      titleEn: string;
+      titleFr: string;
+      kind: "number" | "amount";
+      currency?: string;
+      decimals?: number;
+      formula: string;
+    }[];
   };
 }
 
