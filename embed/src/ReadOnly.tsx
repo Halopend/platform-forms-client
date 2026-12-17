@@ -68,7 +68,9 @@ export const ReadOnly = ({ children }: React.PropsWithChildren) => {
       {/* A submission's rows are as given: no adding or removing them. */}
       <style>
         {`[data-testid="submission"] [data-testid^="add-row-button"],
-          [data-testid="submission"] [data-testid^="delete-row-button"] { display: none !important; }`}
+          [data-testid="submission"] [data-testid^="delete-row-button"],
+          [data-testid="submission"] [data-testid^="financial-table-"] [data-testid="add-row"],
+          [data-testid="submission"] [data-testid^="financial-table-"] [data-testid^="remove-row-"] { display: none !important; }`}
       </style>
       {children}
     </div>
